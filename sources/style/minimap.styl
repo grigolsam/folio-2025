@@ -1,0 +1,95 @@
+.minimap
+    display none
+    position absolute
+    bottom 16px
+    right 16px
+    width 160px
+    height 160px
+    border-radius 8px
+    overflow hidden
+    cursor pointer
+    z-index 8
+    -webkit-user-select none
+    -moz-user-select none
+    user-select none
+    background #1d1721
+    transition border-color 0.15s
+
+    html.is-started &
+        display block
+
+    html.input-filter-intro &,
+    html.input-filter-modal &,
+    html.input-filter-menu &,
+    html.input-filter-cinematic &
+        display none
+
+    // Border overlay
+    &::after
+        content ''
+        position absolute
+        top 0
+        left 0
+        right 0
+        bottom 0
+        border 1px solid rgba(255, 255, 255, 0.22)
+        border-radius 8px
+        pointer-events none
+        z-index 3
+        transition border-color 0.15s
+
+    html:not(.is-mode-touch) &:hover
+        &::after
+            border-color rgba(255, 255, 255, 0.55)
+
+        .minimap-hint
+            opacity 1
+            transform translateY(0)
+
+    // Map texture
+    .minimap-texture
+        display block
+        position absolute
+        top 0
+        left 0
+        width 100%
+        height 100%
+        object-fit cover
+        pointer-events none
+
+    // Player marker
+    .minimap-player
+        display block
+        position absolute
+        top 0
+        left 0
+        pointer-events none
+        z-index 2
+
+        &::after
+            content ''
+            position absolute
+            width 20px
+            height 20px
+            top -10px
+            left -10px
+            background url('../ui/map/player.webp')
+            background-size cover
+
+    // "Click to expand" hint on hover
+    .minimap-hint
+        position absolute
+        bottom 6px
+        left 0
+        right 0
+        text-align center
+        font-family "Nunito", sans-serif
+        font-size 0.62rem
+        font-weight 700
+        color rgba(255, 255, 255, 0.65)
+        letter-spacing 0.06em
+        pointer-events none
+        z-index 4
+        opacity 0
+        transform translateY(3px)
+        transition opacity 0.15s, transform 0.15s
