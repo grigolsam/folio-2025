@@ -24,7 +24,7 @@ export class TimeMachineArea extends Area
             InteractivePoints.STATE_CONCEALED,
             () =>
             {
-                window.open('https://github.com/BrimoZ/folio-2025')
+                window.open('https://playhaven.world')
             },
             () =>
             {

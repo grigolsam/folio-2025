@@ -517,3 +517,28 @@
     font-size 0.82rem
     font-weight 800
     color rgba(255,255,255,0.85)
+
+// ─── HAV Points float animation ───────────────────────────────────────────────
+
+.hav-float-anim
+    position fixed
+    transform translateX(-50%)
+    font-family 'Nunito', sans-serif
+    font-size 0.88rem
+    font-weight 900
+    color #19fb9b
+    text-shadow 0 0 14px rgba(25,251,155,0.9)
+    pointer-events none
+    z-index 9999
+    animation havFloat 1.8s ease-out forwards
+    white-space nowrap
+
+@keyframes havFloat
+    0%
+        opacity 1
+        transform translateX(-50%) translateY(0)
+    20%
+        opacity 1
+    100%
+        opacity 0
+        transform translateX(-50%) translateY(-72px)

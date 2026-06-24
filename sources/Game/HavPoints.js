@@ -75,17 +75,24 @@ export class HavPoints
         this.game.achievements.events.on('achieve', ([achievement]) =>
         {
             const pts = POINTS[achievement.index] ?? 0
-            if(pts > 0) this.addPoints(pts, true)
+            if(pts <= 0) return
+
+            // Always update locally and show animation immediately for instant feedback
+            this.addPoints(pts)
+            this.showPointsFloat(pts)
+
+            // Wallet users: sync via atomic increment, correct local total from DB response
+            const addr = localStorage.getItem('walletAddress')
+            if(addr && localStorage.getItem('playerMode') === 'wallet')
+                this._pushAchievementToDb(addr, pts)
         })
     }
 
-    addPoints(pts, persistToDb = false)
+    addPoints(pts)
     {
         this.points += pts
         this.save()
         this.updateDisplay()
-
-        if(persistToDb) this.pushToDb()
     }
 
     save()
@@ -117,23 +124,49 @@ export class HavPoints
         if(this.el.panelVal) this.el.panelVal.textContent = formatted
     }
 
-    pushToDb()
+    // Atomic DB increment — returns authoritative total and corrects local state
+    async _pushAchievementToDb(addr, pts)
     {
-        const addr = localStorage.getItem('walletAddress')
-        if(!addr || localStorage.getItem('playerMode') !== 'wallet') return
+        try
+        {
+            const resp = await fetch(`/api/player/${addr}/achievement`,
+            {
+                method:  'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body:    JSON.stringify({ points: pts }),
+            })
 
-        fetch(`/api/player/${addr}`, {
-            method:  'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body:    JSON.stringify({ havPoints: this.points }),
-        }).catch(() => {})
+            if(resp.ok)
+            {
+                const data = await resp.json()
+                if(data.hav_points != null)
+                {
+                    this.points = data.hav_points
+                    const key = this._storageKey()
+                    if(key) localStorage.setItem(key, String(this.points))
+                    this.updateDisplay()
+                }
+            }
+        }
+        catch(_) {}
+    }
 
-        // Bump global stat
-        fetch('/api/stats/increment', {
-            method:  'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body:    JSON.stringify({ key: 'achievements_unlocked', amount: 1 }),
-        }).catch(() => {})
+    // Floating "+X HAV" animation anchored to the navbar points display
+    showPointsFloat(pts)
+    {
+        const anchor = this.el.navVal
+        if(!anchor) return
+
+        const el = document.createElement('div')
+        el.className = 'hav-float-anim'
+        el.textContent = `+${pts.toLocaleString()} HAV`
+        document.body.appendChild(el)
+
+        const rect = anchor.getBoundingClientRect()
+        el.style.left = `${rect.left + rect.width / 2}px`
+        el.style.top  = `${rect.top}px`
+
+        el.addEventListener('animationend', () => el.remove(), { once: true })
     }
 
     syncFromDb()

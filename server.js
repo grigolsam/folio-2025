@@ -148,6 +148,43 @@ app.patch('/api/player/:address', async (req, res) =>
     }
 })
 
+// Atomic achievement points increment — returns authoritative new total
+app.post('/api/player/:address/achievement', async (req, res) =>
+{
+    const { address } = req.params
+    const { points } = req.body || {}
+    const pts = Math.max(0, parseInt(points) || 0)
+
+    if(!pool) return res.json({ hav_points: pts })
+
+    try
+    {
+        const result = await pool.query(
+            `UPDATE players
+             SET hav_points = hav_points + $2, last_seen = NOW()
+             WHERE wallet_address = $1
+             RETURNING hav_points`,
+            [address, pts]
+        )
+
+        if(!result.rows.length)
+            return res.status(404).json({ error: 'not found' })
+
+        // Bump global achievement counter (non-blocking)
+        pool.query(
+            `INSERT INTO global_stats (key, value) VALUES ('achievements_unlocked', 1)
+             ON CONFLICT (key) DO UPDATE SET value = global_stats.value + 1`
+        ).catch(() => {})
+
+        res.json({ hav_points: result.rows[0].hav_points })
+    }
+    catch(err)
+    {
+        console.error('[API] POST /api/player/:address/achievement error:', err.message)
+        res.status(500).json({ error: 'db error' })
+    }
+})
+
 app.post('/api/stats/increment', async (req, res) =>
 {
     const { key, amount = 1 } = req.body || {}

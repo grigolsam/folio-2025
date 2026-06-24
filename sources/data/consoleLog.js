@@ -17,7 +17,7 @@ const text = `
 
 ╔═ Welcome ═════════════╗
 ║ Haven World — Open-world multiplayer driving game.
-║ Drive, explore, complete achievements, and earn BMZ rewards.
+║ Drive, explore, complete achievements, and earn $HAV rewards.
 ║ Built with Three.js WebGPU + Rapier3D Physics.
 ╚═══════════════════════╝
 
@@ -29,11 +29,6 @@ const text = `
 ╔═ Three.js ════════════╗
 ║ Three.js is used to render this 3D world (revision: ${THREE.REVISION})
 ║ https://threejs.org/
-╚═══════════════════════╝
-
-╔═ Source code ═════════╗
-║ The code is available on GitHub under MIT license.
-║ https://github.com/BrimoZ/folio-2025
 ╚═══════════════════════╝
 
 ╔═ Multiplayer ═════════╗
