@@ -49,6 +49,29 @@
 </head>
 <body>
 
+    <!-- ── Mode selector splash ──────────────────────────────────────────────── -->
+    <div id="mode-splash" style="display:none" aria-modal="true" role="dialog">
+        <div class="spl-logo">HAVEN <span>WORLD</span></div>
+        <p class="spl-tag">Drive · Explore · Earn</p>
+        <div class="spl-actions">
+            <button class="spl-btn spl-ghost" onclick="__splashGuest()">Play as Guest</button>
+            <button class="spl-btn spl-primary" id="splash-connect-btn" onclick="__splashConnect()">◈ Connect Wallet</button>
+        </div>
+        <p class="spl-hint">Wallet required to earn HAV points</p>
+    </div>
+    <script>if(!localStorage.getItem('playerMode'))document.getElementById('mode-splash').style.display='flex';</script>
+
+    <!-- Phantom not installed (from splash) -->
+    <div id="splash-phantom-overlay">
+        <div class="sph-box">
+            <div style="font-size:2.6rem">👻</div>
+            <h2>Phantom Required</h2>
+            <p>Install Phantom Wallet to connect and earn <strong style="color:#ff9a3c">$HAV</strong> while you play.</p>
+            <a href="https://phantom.app/" target="_blank" rel="noreferrer" class="sph-install">Install Phantom</a>
+            <button class="sph-cancel" onclick="document.getElementById('splash-phantom-overlay').classList.remove('is-open')">Maybe later</button>
+        </div>
+    </div>
+
     <div class="js-fonts-loader fonts-loader">
         <div class="font nunito" data-font="400 20px Nunito"> </div>
         <div class="font amatic-sc" data-font="700 20px 'Amatic SC'"> </div>
@@ -1004,6 +1027,45 @@
         </div>
 
     </div>
+
+    <script>
+    // ── Splash handlers ───────────────────────────────────────────────────────
+    window.__splashGuest = function() {
+        localStorage.setItem('playerMode', 'guest');
+        document.getElementById('mode-splash').style.display = 'none';
+    };
+
+    window.__splashConnect = async function() {
+        var ph = (window.phantom && window.phantom.solana) || window.solana;
+        if (!ph || !ph.isPhantom) {
+            document.getElementById('splash-phantom-overlay').classList.add('is-open');
+            return;
+        }
+        var btn = document.getElementById('splash-connect-btn');
+        if (btn) { btn.disabled = true; btn.textContent = 'Connecting…'; }
+        try {
+            var result = await ph.connect();
+            var address = result && result.publicKey && result.publicKey.toString();
+            if (!address) throw new Error('no address');
+
+            localStorage.setItem('walletAddress', address);
+            localStorage.setItem('playerMode', 'wallet');
+
+            fetch('/api/player', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ walletAddress: address })
+            }).catch(function(){});
+
+            document.getElementById('mode-splash').style.display = 'none';
+
+            // Notify game JS (if already initialised) to sync wallet state
+            document.dispatchEvent(new CustomEvent('haven:splash-connected', { detail: { address: address } }));
+        } catch(_) {
+            if (btn) { btn.disabled = false; btn.textContent = '◈ Connect Wallet'; }
+        }
+    };
+    </script>
 
     <script type="module" src="./index.js"></script>
 </body>

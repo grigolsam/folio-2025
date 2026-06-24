@@ -21,13 +21,8 @@ app.use((_req, res, next) =>
 
 app.use(express.json())
 
-// ── Page routes (before express.static so static's index auto-serve doesn't win) ──
+// ── Page routes ───────────────────────────────────────────────────────────────
 app.get('/', (_req, res) =>
-{
-    res.sendFile(join(__dirname, 'dist', 'landing.html'))
-})
-
-app.get('/game', (_req, res) =>
 {
     res.sendFile(join(__dirname, 'dist', 'index.html'))
 })

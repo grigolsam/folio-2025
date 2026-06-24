@@ -85,6 +85,25 @@ export class Wallet
         document.querySelector('.js-phantom-cancel')
             ?.addEventListener('click', () =>
                 document.querySelector('.js-phantom-modal')?.classList.remove('is-open'))
+
+        // Splash overlay wallet connect (fired before game JS may have loaded)
+        document.addEventListener('haven:splash-connected', (e) =>
+        {
+            const address = e.detail?.address
+            if(address) this._onSplashConnected(address)
+        })
+    }
+
+    async _onSplashConnected(address)
+    {
+        const dbRecord = await fetch(`/api/player/${address}`)
+            .then(r => r.ok ? r.json() : null)
+            .catch(() => null)
+
+        this.game.achievements?.loadForWallet(address, dbRecord?.achievements ?? {})
+        this.game.havPoints?.loadForWallet(address, dbRecord?.hav_points ?? 0)
+        this._showWalletAddr(address)
+        this.initNameDisplay()
     }
 
     _syncDropdownValues()

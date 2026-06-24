@@ -77,15 +77,37 @@ export class HavPoints
             const pts = POINTS[achievement.index] ?? 0
             if(pts <= 0) return
 
-            // Always update locally and show animation immediately for instant feedback
+            // Guests don't earn points — nudge them to connect a wallet
+            if(localStorage.getItem('playerMode') !== 'wallet')
+            {
+                this._showGuestNudge()
+                return
+            }
+
             this.addPoints(pts)
             this.showPointsFloat(pts)
 
-            // Wallet users: sync via atomic increment, correct local total from DB response
             const addr = localStorage.getItem('walletAddress')
-            if(addr && localStorage.getItem('playerMode') === 'wallet')
+            if(addr)
                 this._pushAchievementToDb(addr, pts)
         })
+    }
+
+    _showGuestNudge()
+    {
+        const anchor = this.el.navVal
+        if(!anchor) return
+
+        const el = document.createElement('div')
+        el.className = 'hav-float-anim hav-float-guest'
+        el.textContent = '🔒 Connect wallet to earn HAV'
+        document.body.appendChild(el)
+
+        const rect = anchor.getBoundingClientRect()
+        el.style.left = `${rect.left + rect.width / 2}px`
+        el.style.top  = `${rect.top}px`
+
+        el.addEventListener('animationend', () => el.remove(), { once: true })
     }
 
     addPoints(pts)
