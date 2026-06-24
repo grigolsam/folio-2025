@@ -113,22 +113,42 @@ export class Wallet
 
         try
         {
+            const wasGuest = localStorage.getItem('playerMode') !== 'wallet'
+
             const resp    = await solana.connect()
             const address = resp.publicKey.toString()
 
             localStorage.setItem('walletAddress', address)
             localStorage.setItem('playerMode', 'wallet')
 
-            // Register / upsert in DB (non-blocking)
-            fetch('/api/player',
+            // Upsert in DB and retrieve this wallet's full record
+            const dbRecord = await fetch('/api/player',
             {
                 method:  'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body:    JSON.stringify({ walletAddress: address }),
-            }).catch(() => {})
+            })
+                .then(r => r.ok ? r.json() : null)
+                .catch(() => null)
 
-            // Sync HAV points after DB registers the player
-            setTimeout(() => this.game.havPoints?.syncFromDb?.(), 1000)
+            // Restore wallet-isolated state (wipes any guest progress from memory)
+            const dbAchievements = dbRecord?.achievements ?? {}
+            const dbPoints       = dbRecord?.hav_points   ?? 0
+
+            this.game.achievements?.loadForWallet(address, dbAchievements)
+            this.game.havPoints?.loadForWallet(address, dbPoints)
+
+            // Inform guest-transitioning players that their progress was not saved
+            if(wasGuest)
+            {
+                this.game.notifications?.show(
+                    /* html */`<div class="top"><div class="title">Welcome to Haven!</div></div>` +
+                    `<div class="bottom"><div class="description">Your guest progress was not saved. Connect your wallet earlier next time to save progress.</div></div>`,
+                    'achievement',
+                    6,
+                    null
+                )
+            }
 
             this._showWalletAddr(address)
             this.initNameDisplay()
@@ -142,18 +162,35 @@ export class Wallet
 
     async disconnectWallet()
     {
+        const addr   = localStorage.getItem('walletAddress')
         const solana = window.phantom?.solana || window.solana
+
+        // Flush any pending debounced achievement save before disconnecting
+        this.game.achievements?.storage?.dbSave?.()
+
         try { await solana?.disconnect() } catch(_) {}
 
+        // Clear wallet-namespaced localStorage
+        if(addr)
+        {
+            localStorage.removeItem(`achievements_${addr}`)
+            localStorage.removeItem(`achievementsTimeStart_${addr}`)
+            localStorage.removeItem(`achievementsTimeEnd_${addr}`)
+            localStorage.removeItem(`achievementsReward_${addr}`)
+            localStorage.removeItem(`havPoints_${addr}`)
+        }
         localStorage.removeItem('walletAddress')
         localStorage.removeItem('playerName')
         localStorage.setItem('playerMode', 'guest')
+
+        // Wipe all in-memory game state
+        this.game.achievements?.resetToGuest()
+        this.game.havPoints?.reset()
 
         if(this.game.chat) this.game.chat.setLocalName(null)
         if(this.game.multiplayer?.sendName) this.game.multiplayer.sendName('Guest')
 
         document.querySelector('.js-wallet-addr-dropdown')?.classList.remove('is-open')
-        document.querySelector('.js-name-display && .js-wallet-dropdown-name')
 
         const nameDisplay = document.querySelector('.js-name-display')
         if(nameDisplay) nameDisplay.textContent = '—'
@@ -174,22 +211,30 @@ export class Wallet
 
         try
         {
-            const resp = await solana.connect({ onlyIfTrusted: true })
+            const resp    = await solana.connect({ onlyIfTrusted: true })
             const address = resp.publicKey.toString()
 
-            // If a different account is active, update stored address
+            // Update stored address if a different account is now active
             if(address !== addr)
             {
                 localStorage.setItem('walletAddress', address)
                 this._showWalletAddr(address)
             }
 
-            // Sync points and name (UI already set in initNavState)
-            setTimeout(() => this.game.havPoints?.syncFromDb?.(), 800)
+            // Fetch DB record and restore this wallet's isolated state
+            const dbRecord = await fetch(`/api/player/${address}`)
+                .then(r => r.ok ? r.json() : null)
+                .catch(() => null)
+
+            const dbAchievements = dbRecord?.achievements ?? {}
+            const dbPoints       = dbRecord?.hav_points   ?? 0
+
+            this.game.achievements?.loadForWallet(address, dbAchievements)
+            this.game.havPoints?.loadForWallet(address, dbPoints)
         }
         catch(_)
         {
-            // Not previously approved — stay as guest UI (address still in localStorage for manual reconnect)
+            // Not previously approved — remain as guest
         }
     }
 

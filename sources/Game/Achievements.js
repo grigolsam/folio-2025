@@ -23,16 +23,17 @@ export class Achievements
         this.setReset()
         this.setTrigger()
 
-        const localAchievements = this.storage.get()
-
-        for(const groupName in localAchievements)
+        // Guests always start fresh; only wallet users restore saved progress
+        const _initAddr = localStorage.getItem('walletAddress')
+        const _initMode = localStorage.getItem('playerMode')
+        if(_initMode === 'wallet' && _initAddr)
         {
-            const group = this.groups.get(groupName)
-
-            if(group)
+            const localAchievements = this.storage.get()
+            for(const groupName in localAchievements)
             {
-                const progress = localAchievements[ groupName ]
-                group.setProgress(progress, true)
+                const group = this.groups.get(groupName)
+                if(group)
+                    group.setProgress(localAchievements[groupName], true)
             }
         }
 
@@ -44,7 +45,15 @@ export class Achievements
     {
         this.storage = {}
 
-        this.storage.save = () =>
+        // Returns the wallet address string when in wallet mode, else null
+        this.storage.key = () =>
+        {
+            const addr = localStorage.getItem('walletAddress')
+            const mode = localStorage.getItem('playerMode')
+            return (mode === 'wallet' && addr) ? addr : null
+        }
+
+        this.storage.serialize = () =>
         {
             const data = {}
             this.groups.forEach((group, name) =>
@@ -60,19 +69,44 @@ export class Achievements
                         data[name] = group.progress
                 }
             })
-
-            const encodedData = JSON.stringify(data)
-            localStorage.setItem('achievements', encodedData)
+            return data
         }
 
-        this.storage.get = () =>
+        this.storage.save = () =>
         {
-            const localAchievements = localStorage.getItem('achievements')
+            const addr = this.storage.key()
+            if(!addr) return  // guests: progress lives in memory only
 
-            if(localAchievements)
-                return JSON.parse(localAchievements)
+            localStorage.setItem(`achievements_${addr}`, JSON.stringify(this.storage.serialize()))
+        }
 
+        this.storage.get = (addr = null) =>
+        {
+            const key = addr || this.storage.key()
+            if(!key) return {}
+
+            const raw = localStorage.getItem(`achievements_${key}`)
+            if(raw) { try { return JSON.parse(raw) } catch(_) { return {} } }
             return {}
+        }
+
+        // Debounced DB save — fires at most once per 3 seconds
+        let _dbTimer = null
+        this.storage.dbSave = () =>
+        {
+            const addr = this.storage.key()
+            if(!addr) return
+
+            clearTimeout(_dbTimer)
+            _dbTimer = setTimeout(() =>
+            {
+                fetch(`/api/player/${addr}`,
+                {
+                    method:  'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify({ achievements: this.storage.serialize() }),
+                }).catch(() => {})
+            }, 3000)
         }
     }
 
@@ -93,7 +127,9 @@ export class Achievements
         this.globalProgress.timeStart = 0
         this.globalProgress.timeEnd = 0
 
-        let localTimeStart = localStorage.getItem('achievementsTimeStart')
+        const _timeAddr = this.storage.key()
+
+        let localTimeStart = _timeAddr ? localStorage.getItem(`achievementsTimeStart_${_timeAddr}`) : null
         if(localTimeStart)
         {
             localTimeStart = parseFloat(localTimeStart)
@@ -102,7 +138,7 @@ export class Achievements
                 this.globalProgress.timeStart = localTimeStart
         }
 
-        let localTimeEnd = localStorage.getItem('achievementsTimeEnd')
+        let localTimeEnd = _timeAddr ? localStorage.getItem(`achievementsTimeEnd_${_timeAddr}`) : null
         if(localTimeEnd)
         {
             localTimeEnd = parseFloat(localTimeEnd)
@@ -135,10 +171,12 @@ export class Achievements
                 if(!this.globalProgress.achieved)
                 {
                     // Not already ended
-                    if(!localStorage.getItem('achievementsTimeEnd'))
+                    if(!this.globalProgress.timeEnd)
                     {
                         this.globalProgress.timeEnd = this.game.player.timePlayed.all
-                        localStorage.setItem('achievementsTimeEnd', this.globalProgress.timeEnd)
+                        const _endAddr = this.storage.key()
+                        if(_endAddr)
+                            localStorage.setItem(`achievementsTimeEnd_${_endAddr}`, this.globalProgress.timeEnd)
                     }
 
                     this.globalProgress.timeElement.textContent = timeToReadableString(this.globalProgress.timeEnd - this.globalProgress.timeStart)
@@ -158,8 +196,12 @@ export class Achievements
 
             this.globalProgress.timeStart = this.game.player.timePlayed.all
             this.globalProgress.timeEnd = 0
-            localStorage.setItem('achievementsTimeStart', this.globalProgress.timeStart)
-            localStorage.removeItem('achievementsTimeEnd')
+            const _resetAddr = this.storage.key()
+            if(_resetAddr)
+            {
+                localStorage.setItem(`achievementsTimeStart_${_resetAddr}`, this.globalProgress.timeStart)
+                localStorage.removeItem(`achievementsTimeEnd_${_resetAddr}`)
+            }
             
             this.globalProgress.element.classList.remove('is-achieved')
         }
@@ -209,7 +251,8 @@ export class Achievements
         // Current
         this.rewards.current = this.rewards.default
 
-        const localRewardName = localStorage.getItem('achievementsReward')
+        const _rewardAddr = this.storage.key()
+        const localRewardName = _rewardAddr ? localStorage.getItem(`achievementsReward_${_rewardAddr}`) : null
         if(localRewardName)
         {
             const item = this.rewards.items.get(localRewardName)
@@ -240,7 +283,8 @@ export class Achievements
                 this.events.trigger('rewardActiveChange', [ this.rewards.current ])
 
                 // Save
-                localStorage.setItem('achievementsReward', item.name)
+                const _saveAddr = this.storage.key()
+                if(_saveAddr) localStorage.setItem(`achievementsReward_${_saveAddr}`, item.name)
 
                 return true
             }
@@ -610,6 +654,7 @@ export class Achievements
         if(progressDelta)
         {
             this.storage.save()
+            this.storage.dbSave()
         }
     }
 
@@ -619,12 +664,13 @@ export class Achievements
 
         if(!group)
             return
-            
+
         const progressDelta = group.addProgress()
 
         if(progressDelta)
         {
             this.storage.save()
+            this.storage.dbSave()
         }
     }
 
@@ -691,5 +737,76 @@ export class Achievements
             this.game.inputs.interactiveButtons.clearItems()
             this.game.menu.open('achievements')
         })
+    }
+
+    // Restore this wallet's achievement state from DB data + namespaced localStorage
+    loadForWallet(address, dbData)
+    {
+        // Wipe all in-memory progress silently
+        this.groups.forEach(group => group.reset())
+
+        // Merge: localStorage partial progress + DB completed achievements (take max)
+        const localData = this.storage.get(address)
+        const merged    = { ...localData }
+
+        if(dbData)
+        {
+            for(const key of Object.keys(dbData))
+            {
+                const dbVal    = dbData[key]
+                const localVal = localData[key]
+                const group    = this.groups.get(key)
+                if(!group) continue
+
+                if(group.progress instanceof Set)
+                {
+                    const localArr = Array.isArray(localVal) ? localVal : []
+                    const dbArr    = Array.isArray(dbVal)    ? dbVal    : []
+                    merged[key]    = [...new Set([...localArr, ...dbArr])]
+                }
+                else
+                {
+                    const localNum = typeof localVal === 'number' ? localVal : 0
+                    const dbNum    = typeof dbVal    === 'number' ? dbVal    : 0
+                    merged[key]    = Math.max(localNum, dbNum)
+                }
+            }
+        }
+
+        for(const groupName in merged)
+        {
+            const group = this.groups.get(groupName)
+            if(group) group.setProgress(merged[groupName], true)
+        }
+
+        // Restore time tracking from namespaced localStorage
+        const rawStart = localStorage.getItem(`achievementsTimeStart_${address}`)
+        if(rawStart)
+        {
+            const parsed = parseFloat(rawStart)
+            if(!isNaN(parsed)) this.globalProgress.timeStart = parsed
+        }
+
+        const rawEnd = localStorage.getItem(`achievementsTimeEnd_${address}`)
+        if(rawEnd)
+        {
+            const parsed = parseFloat(rawEnd)
+            if(!isNaN(parsed)) this.globalProgress.timeEnd = parsed
+        }
+
+        this.globalProgress.update()
+        this.rewards.update()
+    }
+
+    // Wipe all in-memory progress without touching localStorage — called on wallet disconnect
+    resetToGuest()
+    {
+        this.groups.forEach(group => group.reset())
+        this.globalProgress.achieved  = false
+        this.globalProgress.timeStart = 0
+        this.globalProgress.timeEnd   = 0
+        this.globalProgress.element.classList.remove('is-achieved')
+        this.globalProgress.update()
+        this.rewards.update()
     }
 }

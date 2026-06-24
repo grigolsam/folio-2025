@@ -43,14 +43,15 @@ const POINTS = [
   1000,   // 37 hacker            — Legendary
 ]
 
-const STORAGE_KEY = 'havPoints'
-
 export class HavPoints
 {
     constructor()
     {
         this.game = Game.getInstance()
-        this.points = Math.max(0, parseInt(localStorage.getItem(STORAGE_KEY) || '0') || 0)
+
+        // Load points from wallet-namespaced localStorage only
+        const stored = localStorage.getItem(this._storageKey() ?? '_none')
+        this.points = Math.max(0, parseInt(stored || '0') || 0)
 
         this.el = {
             navVal:   document.querySelector('.js-hav-pts-val'),
@@ -60,6 +61,13 @@ export class HavPoints
         this.updateDisplay()
         this.hookAchievements()
         this.syncFromDb()
+    }
+
+    _storageKey()
+    {
+        const addr = localStorage.getItem('walletAddress')
+        const mode = localStorage.getItem('playerMode')
+        return (mode === 'wallet' && addr) ? `havPoints_${addr}` : null
     }
 
     hookAchievements()
@@ -82,7 +90,24 @@ export class HavPoints
 
     save()
     {
-        localStorage.setItem(STORAGE_KEY, String(this.points))
+        const key = this._storageKey()
+        if(!key) return  // guests: points are session-only
+        localStorage.setItem(key, String(this.points))
+    }
+
+    // Called on wallet disconnect — wipes in-memory state, no localStorage write
+    reset()
+    {
+        this.points = 0
+        this.updateDisplay()
+    }
+
+    // Called on wallet connect — replaces local state with DB value
+    loadForWallet(address, dbPoints)
+    {
+        this.points = Math.max(0, parseInt(dbPoints || '0') || 0)
+        this.save()
+        this.updateDisplay()
     }
 
     updateDisplay()
@@ -103,7 +128,7 @@ export class HavPoints
             body:    JSON.stringify({ havPoints: this.points }),
         }).catch(() => {})
 
-        // Also bump global stat
+        // Bump global stat
         fetch('/api/stats/increment', {
             method:  'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -120,9 +145,9 @@ export class HavPoints
             .then(r => r.ok ? r.json() : null)
             .then(data =>
             {
-                if(data?.hav_points > this.points)
+                if(data?.hav_points != null)
                 {
-                    this.points = data.hav_points
+                    this.points = Math.max(0, data.hav_points)
                     this.save()
                     this.updateDisplay()
                 }
