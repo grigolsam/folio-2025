@@ -21,6 +21,7 @@ export class Achievements
         this.setGlobalProgress()
         this.setRewards()
         this.setReset()
+        this.setTrigger()
 
         const localAchievements = this.storage.get()
 
@@ -395,6 +396,43 @@ export class Achievements
     {
         const itemsElement = this.menu.instance.contentElement.querySelector('.js-items')
 
+        // Per-category hints shown as an ℹ tooltip on each achievement
+        const hints = {
+            landingLeave:      { icon: '🚗', tip: 'Drive out of the starting circle to leave the landing area.' },
+            areas:             { icon: '🗺️', tip: 'Visit all 13 named areas visible on the map.' },
+            projects:          { icon: '💼', tip: 'Open every project card inside the Projects area.' },
+            lab:               { icon: '🔬', tip: 'Open every project card inside the Lab area.' },
+            cookie:            { icon: '🍪', tip: 'Click "Accept" on the cookie banner that appears on start.' },
+            whisper:           { icon: '💬', tip: 'Find the Whispers zone and submit a message.' },
+            sea:               { icon: '🌊', tip: 'Drive your car into the water.' },
+            upsideDown:        { icon: '🙃', tip: 'Roll your car completely upside down.' },
+            frontFlip:         { icon: '🔄', tip: 'Hit a ramp at speed and land a forward flip on all 4 wheels.' },
+            backFlip:          { icon: '🔄', tip: 'Reverse into a ramp and land a backward flip on all 4 wheels.' },
+            suspensions:       { icon: '🚙', tip: 'Press keys 1 / 2 / 3 / 4 to cycle through suspension heights.' },
+            honk:              { icon: '📯', tip: 'Press H (or the honk button on mobile) to honk.' },
+            explosiveCrates:   { icon: '💥', tip: 'Ram every red explosive crate scattered across the world.' },
+            goHigh:            { icon: '⛰️', tip: 'Drive to the top of the highest hill — reach 15 m elevation.' },
+            strike:            { icon: '🎳', tip: 'Go to the Bowling area and knock all pins in one shot.' },
+            toiletDown:        { icon: '🚽', tip: 'Find and ram the outhouse until it falls over.' },
+            circuitFinish:     { icon: '🏁', tip: 'Complete a full lap of the race circuit.' },
+            circuitFinishFast: { icon: '⚡', tip: 'Finish the circuit in under 30 seconds.' },
+            circuitLeaderboard:{ icon: '🏆', tip: 'Post a fast enough time to appear on the daily leaderboard.' },
+            fullDay:           { icon: '☀️', tip: 'Stay in the game for one complete day/night cycle without leaving.' },
+            distanceDriven:    { icon: '🛣️', tip: 'Just keep driving — distance accumulates across sessions.' },
+            sacrifice:         { icon: '🔥', tip: 'Drive into the glowing circle at the Altar area.' },
+            cataclysm:         { icon: '🌪️', tip: 'Wait for a rare cataclysm event — they occur randomly.' },
+            weatherSnow:       { icon: '❄️', tip: 'Play long enough to see snowfall (weather cycles randomly).' },
+            weatherRain:       { icon: '🌧️', tip: 'Play long enough to see rain (weather cycles randomly).' },
+            lightning:         { icon: '⚡', tip: 'Stay in an open area during a storm and get struck by lightning.' },
+            waterfall:         { icon: '💧', tip: 'Explore behind the waterfall hidden in the terrain.' },
+            fan:               { icon: '👥', tip: 'Visit the Social area and interact to spawn a fan.' },
+            reset:             { icon: '🔄', tip: 'Use the "Reset" button in the menu to restore the world.' },
+            statueDown:        { icon: '🗿', tip: 'Find the large statue in the Social area and knock it down.' },
+            konami:            { icon: '🎮', tip: 'Type ↑ ↑ ↓ ↓ ← → ← → B A on your keyboard.' },
+            debug:             { icon: '🔧', tip: 'Add #debug to the page URL and reload.' },
+            hacker:            { icon: '🔒', tip: 'This achievement cannot be unlocked by normal means.' },
+        }
+
         for(const [ name, title, description, total ] of achievementsData)
         {
             const achievement = {
@@ -404,9 +442,18 @@ export class Achievements
             const group = this.groups.get(name)
             group.items.push(achievement)
 
+            // Hint badge for this achievement category
+            const hint = hints[name]
+            const hintHtml = hint
+                ? /* html */`<span class="achievement-hint" aria-label="${hint.tip}"><span class="hint-icon">${hint.icon}</span><span class="hint-tip">${hint.tip}</span></span>`
+                : ''
+
             // HTML
             const html = /* html */`
-                <div class="title">${title}</div>
+                <div class="title-row">
+                    <div class="title">${title}</div>
+                    ${hintHtml}
+                </div>
                 <div class="description">
                     <div class="text">${description}</div>
                     <div class="progress">
@@ -628,4 +675,16 @@ export class Achievements
     //         }
     //     })
     // }
+
+    setTrigger()
+    {
+        const button = this.game.domElement.querySelector('.js-achievements-trigger')
+        if(!button) return
+
+        button.addEventListener('click', () =>
+        {
+            this.game.inputs.interactiveButtons.clearItems()
+            this.game.menu.open('achievements')
+        })
+    }
 }
