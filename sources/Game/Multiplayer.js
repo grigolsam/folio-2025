@@ -52,6 +52,20 @@ export class Multiplayer
             this.removePlayer(uuid)
         })
 
+        // Name
+        this.socket.on('remoteNameUpdate', ({ uuid, name }) =>
+        {
+            const remote = this.remotePlayers.get(uuid)
+            if(remote) remote.setName(name)
+        })
+
+        // Chat
+        this.socket.on('remoteChatMessage', ({ uuid, message }) =>
+        {
+            const remote = this.remotePlayers.get(uuid)
+            if(remote) remote.showChat(message)
+        })
+
         // World snapshot (sent by server when this client connects)
         this.socket.on('worldInit', ({ tornadoRunning, whispers }) =>
         {
@@ -99,6 +113,10 @@ export class Multiplayer
         this.socket.on('connect', () =>
         {
             console.log('[Multiplayer] connected, id:', this.socket.id)
+            // Announce our name to existing players
+            const name = localStorage.getItem('playerName') ||
+                (() => { const a = localStorage.getItem('walletAddress'); return a ? a.slice(0,4)+'…'+a.slice(-4) : 'Guest' })()
+            this.socket.emit('setName', { name })
         })
 
         this.socket.on('disconnect', () =>
@@ -224,6 +242,16 @@ export class Multiplayer
     }
 
     // ── Remote player helpers ─────────────────────────────────────────────────
+
+    sendChat(message)
+    {
+        this.socket?.emit('chatMessage', { message })
+    }
+
+    sendName(name)
+    {
+        this.socket?.emit('setName', { name })
+    }
 
     addPlayer(uuid, data)
     {

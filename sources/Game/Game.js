@@ -51,6 +51,8 @@ import { Map } from './Map.js'
 import { Minimap } from './Minimap.js'
 import { Multiplayer } from './Multiplayer.js'
 import { Wallet } from './Wallet.js'
+import { Chat } from './Chat.js'
+import { HavPoints } from './HavPoints.js'
 
 export class Game
 {
@@ -203,6 +205,8 @@ export class Game
         // this.monitoring = new Monitoring()
         this.world.step(1)
         this.multiplayer = new Multiplayer()
+        this.chat = new Chat()
+        this.havPoints = new HavPoints()
         this.overlay = new Overlay()
 
         // Pre-render if quality high

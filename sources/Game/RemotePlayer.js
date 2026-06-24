@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { Game } from './Game.js'
+import { FloatingLabel } from './FloatingLabel.js'
 
 export class RemotePlayer
 {
@@ -13,6 +14,7 @@ export class RemotePlayer
 
         this.createMesh()
         this.createBody()
+        this.createLabel(initialData.name)
         this.applyData(initialData)
 
         // Snap visual and physics body to the first known position immediately
@@ -57,6 +59,27 @@ export class RemotePlayer
         world.createCollider(colliderDesc, this.body)
     }
 
+    createLabel(name)
+    {
+        this.label = new FloatingLabel()
+        this.label.setName(name || this.defaultName())
+    }
+
+    defaultName()
+    {
+        return this.uuid.slice(0, 4) + '…' + this.uuid.slice(-4)
+    }
+
+    setName(name)
+    {
+        this.label.setName(name || this.defaultName())
+    }
+
+    showChat(message)
+    {
+        this.label.showChat(message)
+    }
+
     applyData(data)
     {
         this.targetPosition.set(data.px, data.py, data.pz)
@@ -69,12 +92,10 @@ export class RemotePlayer
         this.mesh.position.lerp(this.targetPosition, alpha)
         this.mesh.quaternion.slerp(this.targetQuaternion, alpha)
 
-        // Keep the physics body aligned with the lerped visual position.
-        // Using the smoothed mesh position (not the raw network target) means the
-        // collider sweeps smoothly through space rather than teleporting on each packet,
-        // which prevents tunnelling and gives natural-feeling pushback.
         this.body.setNextKinematicTranslation(this.mesh.position)
         this.body.setNextKinematicRotation(this.mesh.quaternion)
+
+        this.label.update(this.mesh.position)
     }
 
     destroy()
@@ -82,5 +103,6 @@ export class RemotePlayer
         this.game.ticker.events.off('tick', this.tickCallback)
         this.mesh.removeFromParent()
         this.game.physics.world.removeRigidBody(this.body)
+        this.label.destroy()
     }
 }

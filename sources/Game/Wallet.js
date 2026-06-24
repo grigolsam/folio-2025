@@ -1,159 +1,133 @@
 import { Game } from './Game.js'
 
-const STORAGE_KEY = 'bmz_balance'
-
 export class Wallet
 {
     constructor()
     {
         this.game = Game.getInstance()
-
-        this.balance = parseFloat(localStorage.getItem(STORAGE_KEY) ?? '0') || 0
-
-        this.el = {
-            panel:          document.querySelector('.js-wallet-panel'),
-            trigger:        document.querySelector('.js-wallet-trigger'),
-            close:          document.querySelector('.js-wallet-close'),
-            balanceNav:     document.querySelector('.js-wallet-balance-nav'),
-            balanceDisplay: document.querySelector('.js-wallet-balance-display'),
-            depositInput:   document.querySelector('.js-deposit-input'),
-            depositBtn:     document.querySelector('.js-deposit-btn'),
-            withdrawInput:  document.querySelector('.js-withdraw-input'),
-            withdrawBtn:    document.querySelector('.js-withdraw-btn'),
-            feedback:       document.querySelector('.js-wallet-feedback'),
-        }
-
-        this.feedbackTimer = null
         this.isGuest = localStorage.getItem('playerMode') === 'guest'
 
-        this.updateDisplay()
-        this.bindEvents()
         this.applyGuestMode()
+        this.bindHavPanel()
+        this.bindNameModal()
+        this.initNameDisplay()
     }
 
-    // ── Display ───────────────────────────────────────────────────────────────
-
-    format(n)
-    {
-        return n.toLocaleString(undefined, { maximumFractionDigits: 2 })
-    }
-
-    updateDisplay()
-    {
-        const text = this.format(this.balance)
-        this.el.balanceNav.textContent     = text
-        this.el.balanceDisplay.textContent = text
-    }
-
-    save()
-    {
-        localStorage.setItem(STORAGE_KEY, String(this.balance))
-    }
-
-    // ── Feedback ──────────────────────────────────────────────────────────────
-
-    showFeedback(message, type = 'success')
-    {
-        clearTimeout(this.feedbackTimer)
-        this.el.feedback.textContent  = message
-        this.el.feedback.className    = `js-wallet-feedback wallet-feedback is-${type}`
-        this.feedbackTimer = setTimeout(() =>
-        {
-            this.el.feedback.textContent = ''
-            this.el.feedback.className   = 'js-wallet-feedback wallet-feedback'
-        }, 2500)
-    }
-
-    // ── Panel open / close ────────────────────────────────────────────────────
-
-    openPanel()
-    {
-        if(localStorage.getItem('playerMode') === 'guest')
-        {
-            document.querySelector('.js-guest-overlay')?.classList.add('is-open')
-            return
-        }
-        this.el.panel.classList.add('is-open')
-        this.el.trigger.classList.add('is-open')
-    }
-
-    closePanel()
-    {
-        this.el.panel.classList.remove('is-open')
-        this.el.trigger.classList.remove('is-open')
-        this.el.depositInput.value  = ''
-        this.el.withdrawInput.value = ''
-        clearTimeout(this.feedbackTimer)
-        this.el.feedback.textContent = ''
-        this.el.feedback.className   = 'js-wallet-feedback wallet-feedback'
-    }
-
-    // ── Actions ───────────────────────────────────────────────────────────────
-
-    deposit(raw)
-    {
-        const amount = parseFloat(raw)
-        if(!amount || amount <= 0)  { this.showFeedback('Enter a valid amount', 'error'); return }
-        this.balance += amount
-        this.save()
-        this.updateDisplay()
-        this.el.depositInput.value = ''
-        this.showFeedback(`+${this.format(amount)} BMZ deposited`, 'success')
-    }
-
-    withdraw(raw)
-    {
-        const amount = parseFloat(raw)
-        if(!amount || amount <= 0)    { this.showFeedback('Enter a valid amount', 'error'); return }
-        if(amount > this.balance)     { this.showFeedback('Insufficient balance', 'error'); return }
-        this.balance -= amount
-        // Round to avoid floating-point drift
-        this.balance = Math.round(this.balance * 1e8) / 1e8
-        this.save()
-        this.updateDisplay()
-        this.el.withdrawInput.value = ''
-        this.showFeedback(`-${this.format(amount)} BMZ withdrawn`, 'success')
-    }
-
-    // ── Guest mode ────────────────────────────────────────────────────────────
+    // ── Guest badge ───────────────────────────────────────────────────────────
 
     applyGuestMode()
     {
-        if(!this.isGuest) return
         const badge = document.querySelector('.js-guest-badge')
-        if(badge) badge.style.display = 'inline-flex'
+        if(badge && this.isGuest) badge.style.display = 'inline-flex'
     }
 
-    // ── Events ────────────────────────────────────────────────────────────────
+    // ── HAV Points info popup ─────────────────────────────────────────────────
 
-    bindEvents()
+    bindHavPanel()
     {
-        // Toggle panel
-        this.el.trigger.addEventListener('click', () =>
+        const btn   = document.querySelector('.js-hav-pts-btn')
+        const panel = document.querySelector('.js-hav-pts-panel')
+        if(!btn || !panel) return
+
+        btn.addEventListener('click', (e) =>
         {
-            this.el.panel.classList.contains('is-open') ? this.closePanel() : this.openPanel()
+            e.stopPropagation()
+            panel.classList.toggle('is-open')
         })
 
-        this.el.close.addEventListener('click', () => { this.closePanel() })
+        document.addEventListener('click', () => panel.classList.remove('is-open'))
+    }
 
-        // Close on outside click
-        document.addEventListener('click', (e) =>
+    // ── Player name button + modal ────────────────────────────────────────────
+
+    initNameDisplay()
+    {
+        const walletAddress = localStorage.getItem('walletAddress')
+        const playerMode    = localStorage.getItem('playerMode')
+        const nameBtn       = document.querySelector('.js-name-btn')
+        const nameDisplay   = document.querySelector('.js-name-display')
+
+        if(playerMode === 'wallet' && walletAddress && nameBtn)
         {
-            if(!this.el.panel.contains(e.target) && !this.el.trigger.contains(e.target))
-                this.closePanel()
-        }, true)
+            nameBtn.style.display = 'inline-flex'
+            const currentName = localStorage.getItem('playerName') ||
+                walletAddress.slice(0, 4) + '…' + walletAddress.slice(-4)
+            if(nameDisplay) nameDisplay.textContent = currentName
 
-        // Deposit
-        this.el.depositBtn.addEventListener('click', () => { this.deposit(this.el.depositInput.value) })
-        this.el.depositInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') this.deposit(this.el.depositInput.value) })
+            // Load from DB (non-blocking — overwrites local if DB has a name set)
+            fetch(`/api/player/${walletAddress}`)
+                .then(r => r.ok ? r.json() : null)
+                .then(data =>
+                {
+                    if(data?.display_name && !localStorage.getItem('playerName'))
+                    {
+                        localStorage.setItem('playerName', data.display_name)
+                        if(nameDisplay) nameDisplay.textContent = data.display_name
+                        if(this.game.chat) this.game.chat.setLocalName(data.display_name)
+                        if(this.game.multiplayer?.sendName) this.game.multiplayer.sendName(data.display_name)
+                    }
+                })
+                .catch(() => {})
+        }
+    }
 
-        // Withdraw
-        this.el.withdrawBtn.addEventListener('click', () => { this.withdraw(this.el.withdrawInput.value) })
-        this.el.withdrawInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') this.withdraw(this.el.withdrawInput.value) })
+    bindNameModal()
+    {
+        const nameBtn    = document.querySelector('.js-name-btn')
+        const nameModal  = document.querySelector('.js-name-modal')
+        const nameInput  = document.querySelector('.js-name-input')
+        const nameSave   = document.querySelector('.js-name-save')
+        const nameCancel = document.querySelector('.js-name-cancel')
+        const nameDisplay = document.querySelector('.js-name-display')
 
-        // Block game input events from propagating out of the panel
-        this.el.panel.addEventListener('keydown', (e) => { e.stopPropagation() })
-        this.el.depositInput.addEventListener('keydown', (e) => { e.stopPropagation() })
-        this.el.withdrawInput.addEventListener('keydown', (e) => { e.stopPropagation() })
+        if(!nameBtn || !nameModal) return
+
+        nameBtn.addEventListener('click', () =>
+        {
+            nameInput.value = localStorage.getItem('playerName') || ''
+            nameModal.classList.add('is-open')
+            nameInput.focus()
+        })
+
+        const close = () => nameModal.classList.remove('is-open')
+
+        nameCancel?.addEventListener('click', close)
+        nameModal.addEventListener('click', (e) => { if(e.target === nameModal) close() })
+
+        nameInput?.addEventListener('keydown', (e) =>
+        {
+            e.stopPropagation()
+            if(e.key === 'Enter')  this.saveName(nameInput.value, nameDisplay, close)
+            if(e.key === 'Escape') close()
+        })
+
+        nameSave?.addEventListener('click', () => this.saveName(nameInput?.value, nameDisplay, close))
+    }
+
+    saveName(raw, nameDisplay, closeFn)
+    {
+        const name = (raw || '').trim().slice(0, 30)
+        if(!name) return
+
+        localStorage.setItem('playerName', name)
+        if(nameDisplay) nameDisplay.textContent = name
+        closeFn?.()
+
+        // Update 3D floating label
+        if(this.game.chat) this.game.chat.setLocalName(name)
+
+        // Broadcast to other players
+        if(this.game.multiplayer?.sendName) this.game.multiplayer.sendName(name)
+
+        // Persist to DB
+        const addr = localStorage.getItem('walletAddress')
+        if(addr)
+        {
+            fetch(`/api/player/${addr}`, {
+                method:  'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body:    JSON.stringify({ displayName: name }),
+            }).catch(() => {})
+        }
     }
 }

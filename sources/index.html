@@ -76,45 +76,52 @@
         <div class="js-navbar navbar">
             <div class="navbar-brand">Haven World</div>
             <div class="navbar-right">
-                <button class="js-guest-badge guest-badge" style="display:none" onclick="document.querySelector('.js-guest-overlay').classList.add('is-open')">👤 Guest Mode</button>
-                <button class="js-wallet-trigger wallet-trigger">
-                    <span class="wallet-coin">◈</span>
-                    <span class="js-wallet-balance-nav wallet-balance-nav">0</span>
-                    <span class="wallet-unit">BMZ</span>
-                </button>
+                <button class="js-guest-badge guest-badge" style="display:none" onclick="document.querySelector('.js-guest-overlay').classList.add('is-open')">👤 Guest</button>
+
+                <!-- HAV Points -->
+                <div class="hav-nav-group">
+                    <button class="js-hav-pts-btn hav-pts-btn">
+                        <span class="hav-icon">⬡</span>
+                        <span class="js-hav-pts-val hav-pts-val">0</span>
+                        <span class="hav-label">HAV Pts</span>
+                    </button>
+                    <div class="js-hav-pts-panel hav-pts-panel">
+                        <div class="hav-panel-title">HAV Points</div>
+                        <div class="hav-panel-pts"><span class="js-hav-pts-panel-val">0</span> pts</div>
+                        <p class="hav-panel-desc">Complete achievements to earn HAV Points.<br>Points can be exchanged for $HAV tokens soon.</p>
+                    </div>
+                </div>
+
+                <!-- HAV Tokens -->
+                <div class="hav-tok-group">
+                    <span class="hav-icon">◈</span>
+                    <span class="hav-tok-val">0</span>
+                    <span class="hav-label">HAV</span>
+                </div>
+
+                <!-- Name button (wallet users only) -->
+                <button class="js-name-btn name-btn" style="display:none">✏ <span class="js-name-display">—</span></button>
             </div>
         </div>
 
-        <!-- Wallet panel -->
-        <div class="js-wallet-panel wallet-panel">
-            <div class="wallet-inner">
-                <div class="wallet-header">
-                    <span class="wallet-title">BMZ Rewards</span>
-                    <button class="js-wallet-close wallet-close">✕</button>
+        <!-- Name modal -->
+        <div class="js-name-modal name-modal-overlay">
+            <div class="name-modal">
+                <div class="name-modal-title">Set Display Name</div>
+                <p class="name-modal-sub">Shown above your car in the world and in chat.</p>
+                <input class="js-name-input name-modal-input" maxlength="30" placeholder="Enter your name…">
+                <div class="name-modal-acts">
+                    <button class="js-name-cancel name-modal-btn name-modal-btn-cancel">Cancel</button>
+                    <button class="js-name-save name-modal-btn name-modal-btn-save">Save</button>
                 </div>
-                <div class="wallet-balance-block">
-                    <div class="wallet-balance-label">Available Balance</div>
-                    <div class="wallet-balance-row">
-                        <span class="wallet-coin-big">◈</span>
-                        <span class="js-wallet-balance-display wallet-balance-display">0</span>
-                        <span class="wallet-balance-symbol">BMZ</span>
-                    </div>
-                </div>
-                <div class="wallet-section">
-                    <div class="wallet-section-label">Deposit</div>
-                    <div class="wallet-row">
-                        <input class="js-deposit-input wallet-input" type="number" min="0" step="any" placeholder="Amount…">
-                        <button class="js-deposit-btn wallet-action-btn">Confirm</button>
-                    </div>
-                </div>
-                <div class="wallet-section">
-                    <div class="wallet-section-label">Withdraw</div>
-                    <div class="wallet-row">
-                        <input class="js-withdraw-input wallet-input" type="number" min="0" step="any" placeholder="Amount…">
-                        <button class="js-withdraw-btn wallet-action-btn">Confirm</button>
-                    </div>
-                </div>
-                <div class="js-wallet-feedback wallet-feedback"></div>
+            </div>
+        </div>
+
+        <!-- Chat overlay -->
+        <div class="js-chat-container chat-container">
+            <div class="chat-bar">
+                <span class="js-chat-hint chat-hint">Press <kbd>Enter</kbd> to chat</span>
+                <input class="js-chat-input chat-input" maxlength="60" placeholder="Type a message… (Enter to send, Esc to cancel)" autocomplete="off" spellcheck="false">
             </div>
         </div>
 

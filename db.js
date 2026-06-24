@@ -15,11 +15,16 @@ if(process.env.DATABASE_URL)
             wallet_address  VARCHAR(50)   PRIMARY KEY,
             created_at      TIMESTAMPTZ   DEFAULT NOW(),
             last_seen       TIMESTAMPTZ   DEFAULT NOW(),
+            display_name    VARCHAR(50)   DEFAULT NULL,
+            hav_points      INTEGER       DEFAULT 0,
             token_balance   NUMERIC(18,8) DEFAULT 0,
             playtime_secs   INTEGER       DEFAULT 0,
             achievements    JSONB         DEFAULT '{}',
             car_unlocks     JSONB         DEFAULT '[]'
         );
+
+        ALTER TABLE players ADD COLUMN IF NOT EXISTS display_name VARCHAR(50) DEFAULT NULL;
+        ALTER TABLE players ADD COLUMN IF NOT EXISTS hav_points   INTEGER       DEFAULT 0;
 
         CREATE TABLE IF NOT EXISTS global_stats (
             key   VARCHAR(50) PRIMARY KEY,

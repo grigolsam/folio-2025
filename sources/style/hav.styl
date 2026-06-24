@@ -1,0 +1,225 @@
+// ── HAV navbar displays ───────────────────────────────────────────────────────
+
+.navbar-right
+    display flex
+    align-items center
+    gap 8px
+    pointer-events all
+
+.hav-nav-group
+    position relative
+
+.hav-pts-btn
+    display flex
+    align-items center
+    gap 5px
+    padding 5px 11px
+    border-radius 6px
+    border 1px solid rgba(255,255,255,0.1)
+    background rgba(255,255,255,0.05)
+    cursor pointer
+    color rgba(255,255,255,0.85)
+    font-family 'Nunito', sans-serif
+    font-size 0.72rem
+    font-weight 700
+    letter-spacing 0.04em
+    transition background 0.2s, border-color 0.2s
+
+    &:hover
+        background rgba(255,255,255,0.1)
+        border-color rgba(255,255,255,0.2)
+
+.hav-icon
+    font-size 0.85rem
+    color #e8c84a
+
+.hav-pts-val
+    font-family 'Nunito', sans-serif
+    font-weight 900
+    color #fff
+    min-width 20px
+    text-align right
+
+.hav-label
+    color rgba(255,255,255,0.45)
+    font-size 0.65rem
+    letter-spacing 0.06em
+    text-transform uppercase
+
+// HAV Points info popup
+.hav-pts-panel
+    position absolute
+    top calc(100% + 8px)
+    right 0
+    width 240px
+    background rgba(14,11,26,0.98)
+    border 1px solid rgba(255,255,255,0.1)
+    border-radius 10px
+    padding 18px 16px
+    pointer-events all
+    z-index 200
+    opacity 0
+    transform translateY(8px)
+    pointer-events none
+    transition opacity 0.2s, transform 0.2s
+
+    &.is-open
+        opacity 1
+        transform translateY(0)
+        pointer-events all
+
+.hav-panel-title
+    font-family 'Nunito', sans-serif
+    font-size 0.72rem
+    font-weight 700
+    letter-spacing 0.15em
+    text-transform uppercase
+    color rgba(255,255,255,0.45)
+    margin-bottom 8px
+
+.hav-panel-pts
+    font-family 'Nunito', sans-serif
+    font-size 2rem
+    font-weight 900
+    color #e8c84a
+    line-height 1
+    margin-bottom 10px
+
+.hav-panel-desc
+    font-size 0.78rem
+    color rgba(255,255,255,0.4)
+    line-height 1.6
+
+// HAV Tokens display (read-only)
+.hav-tok-group
+    display flex
+    align-items center
+    gap 5px
+    padding 5px 11px
+    border-radius 6px
+    border 1px solid rgba(255,255,255,0.07)
+    background rgba(255,255,255,0.03)
+    font-family 'Nunito', sans-serif
+    font-size 0.72rem
+    pointer-events none
+
+.hav-tok-val
+    font-weight 900
+    color rgba(255,255,255,0.6)
+
+// ── Name button ───────────────────────────────────────────────────────────────
+
+.name-btn
+    display inline-flex
+    align-items center
+    gap 5px
+    padding 5px 11px
+    border-radius 6px
+    border 1px solid rgba(255,255,255,0.1)
+    background rgba(255,255,255,0.05)
+    cursor pointer
+    color rgba(255,255,255,0.7)
+    font-family 'Nunito', sans-serif
+    font-size 0.72rem
+    font-weight 700
+    max-width 120px
+    overflow hidden
+    text-overflow ellipsis
+    white-space nowrap
+    pointer-events all
+    transition background 0.2s, color 0.2s
+
+    &:hover
+        background rgba(255,255,255,0.1)
+        color rgba(255,255,255,0.95)
+
+// ── Name modal ────────────────────────────────────────────────────────────────
+
+.name-modal-overlay
+    position fixed
+    inset 0
+    z-index 10000
+    background rgba(0,0,0,0.75)
+    display flex
+    align-items center
+    justify-content center
+    padding 20px
+    opacity 0
+    pointer-events none
+    transition opacity 0.2s
+
+    &.is-open
+        opacity 1
+        pointer-events all
+
+.name-modal
+    background #0e0b1a
+    border 1px solid rgba(255,255,255,0.09)
+    border-radius 14px
+    padding 36px 28px
+    max-width 380px
+    width 100%
+    font-family 'Nunito', sans-serif
+
+.name-modal-title
+    font-size 1.1rem
+    font-weight 900
+    color #fff
+    margin-bottom 6px
+
+.name-modal-sub
+    font-size 0.8rem
+    color rgba(255,255,255,0.4)
+    margin-bottom 18px
+
+.name-modal-input
+    width 100%
+    padding 10px 14px
+    background rgba(255,255,255,0.05)
+    border 1px solid rgba(255,255,255,0.12)
+    border-radius 8px
+    color #fff
+    font-family 'Nunito', sans-serif
+    font-size 0.95rem
+    font-weight 600
+    margin-bottom 18px
+    outline none
+    transition border-color 0.2s
+
+    &:focus
+        border-color rgba(79,195,247,0.5)
+
+    &::placeholder
+        color rgba(255,255,255,0.2)
+
+.name-modal-acts
+    display flex
+    gap 8px
+    justify-content flex-end
+
+.name-modal-btn
+    padding 9px 20px
+    border-radius 7px
+    font-family 'Nunito', sans-serif
+    font-size 0.82rem
+    font-weight 700
+    cursor pointer
+    transition background 0.2s, border-color 0.2s
+
+.name-modal-btn-cancel
+    background rgba(255,255,255,0.05)
+    border 1px solid rgba(255,255,255,0.1)
+    color rgba(255,255,255,0.6)
+
+    &:hover
+        background rgba(255,255,255,0.09)
+        color rgba(255,255,255,0.85)
+
+.name-modal-btn-save
+    background #4fc3f7
+    border 1px solid #4fc3f7
+    color #05080f
+    font-weight 900
+
+    &:hover
+        background #74d0f9

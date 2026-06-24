@@ -21,8 +21,7 @@ app.use((_req, res, next) =>
 
 app.use(express.json())
 
-// ── Page routes (must come BEFORE express.static to prevent dist/index.html
-//    from being auto-served by the static middleware for GET /) ─────────────
+// ── Page routes (before express.static so static's index auto-serve doesn't win) ──
 app.get('/', (_req, res) =>
 {
     res.sendFile(join(__dirname, 'dist', 'landing.html'))
@@ -33,8 +32,6 @@ app.get('/game', (_req, res) =>
     res.sendFile(join(__dirname, 'dist', 'index.html'))
 })
 
-// index:false prevents the static middleware from auto-serving dist/index.html
-// for any directory request — our explicit routes above handle those instead.
 app.use(express.static(join(__dirname, 'dist'), { index: false }))
 
 // ── API ───────────────────────────────────────────────────────────────────────
@@ -52,12 +49,11 @@ app.get('/api/stats', async (_req, res) =>
             `SELECT key, value FROM global_stats WHERE key IN ('achievements_unlocked','tokens_earned')`
         )
         const countResult = await pool.query(`SELECT COUNT(*) AS c FROM players`)
-
         const stats = {}
         for(const row of result.rows) stats[row.key] = Number(row.value)
 
         res.json({
-            playersOnline:       online,
+            playersOnline:        online,
             achievementsUnlocked: stats['achievements_unlocked'] || 0,
             tokensEarned:         stats['tokens_earned']         || 0,
             totalPlayers:         Number(countResult.rows[0].c)  || 0,
@@ -70,7 +66,7 @@ app.get('/api/stats', async (_req, res) =>
     }
 })
 
-// Upsert player by wallet address (called on wallet connect)
+// Upsert player on wallet connect
 app.post('/api/player', async (req, res) =>
 {
     const { walletAddress } = req.body || {}
@@ -98,19 +94,14 @@ app.post('/api/player', async (req, res) =>
     }
 })
 
-// Get player profile
 app.get('/api/player/:address', async (req, res) =>
 {
     const { address } = req.params
-    if(!pool)
-        return res.status(404).json({ error: 'no db' })
+    if(!pool) return res.status(404).json({ error: 'no db' })
 
     try
     {
-        const result = await pool.query(
-            `SELECT * FROM players WHERE wallet_address = $1`,
-            [address]
-        )
+        const result = await pool.query(`SELECT * FROM players WHERE wallet_address = $1`, [address])
         if(!result.rows.length) return res.status(404).json({ error: 'not found' })
         res.json(result.rows[0])
     }
@@ -121,26 +112,24 @@ app.get('/api/player/:address', async (req, res) =>
     }
 })
 
-// Patch player (token balance, playtime, achievements)
 app.patch('/api/player/:address', async (req, res) =>
 {
     const { address } = req.params
-    const { tokenBalance, playtimeSecs, achievements, carUnlocks } = req.body || {}
+    const { tokenBalance, playtimeSecs, achievements, carUnlocks, displayName, havPoints } = req.body || {}
 
-    if(!pool)
-        return res.json({ ok: true })
+    if(!pool) return res.json({ ok: true })
 
     const parts = []
     const vals  = [address]
 
-    if(tokenBalance !== undefined)  { vals.push(tokenBalance);  parts.push(`token_balance  = $${vals.length}`) }
-    if(playtimeSecs !== undefined)  { vals.push(playtimeSecs);  parts.push(`playtime_secs  = $${vals.length}`) }
-    if(achievements !== undefined)  { vals.push(JSON.stringify(achievements)); parts.push(`achievements   = $${vals.length}`) }
-    if(carUnlocks   !== undefined)  { vals.push(JSON.stringify(carUnlocks));   parts.push(`car_unlocks    = $${vals.length}`) }
+    if(displayName   !== undefined) { vals.push(String(displayName).slice(0, 50)); parts.push(`display_name   = $${vals.length}`) }
+    if(havPoints     !== undefined) { vals.push(Math.max(0, parseInt(havPoints) || 0)); parts.push(`hav_points     = $${vals.length}`) }
+    if(tokenBalance  !== undefined) { vals.push(tokenBalance);  parts.push(`token_balance  = $${vals.length}`) }
+    if(playtimeSecs  !== undefined) { vals.push(playtimeSecs);  parts.push(`playtime_secs  = $${vals.length}`) }
+    if(achievements  !== undefined) { vals.push(JSON.stringify(achievements)); parts.push(`achievements   = $${vals.length}`) }
+    if(carUnlocks    !== undefined) { vals.push(JSON.stringify(carUnlocks));   parts.push(`car_unlocks    = $${vals.length}`) }
 
-    if(!parts.length)
-        return res.status(400).json({ error: 'nothing to update' })
-
+    if(!parts.length) return res.status(400).json({ error: 'nothing to update' })
     parts.push(`last_seen = NOW()`)
 
     try
@@ -159,7 +148,6 @@ app.patch('/api/player/:address', async (req, res) =>
     }
 })
 
-// Increment global counter (called from game client on achievement unlock / token earn)
 app.post('/api/stats/increment', async (req, res) =>
 {
     const { key, amount = 1 } = req.body || {}
@@ -184,7 +172,7 @@ app.post('/api/stats/increment', async (req, res) =>
     }
 })
 
-// SPA fallback for any other route → game
+// SPA fallback
 app.use((_req, res) =>
 {
     res.sendFile(join(__dirname, 'dist', 'index.html'))
@@ -195,7 +183,8 @@ const io = new Server(httpServer, {
     cors: { origin: '*', methods: ['GET', 'POST'] },
 })
 
-// ── Shared state (for late-joining players) ───────────────────────────────────
+// ── Shared state ──────────────────────────────────────────────────────────────
+// players Map: socketId → { px,py,pz, qx,qy,qz,qw, name }
 const players = new Map()
 let tornadoRunning = false
 const MAX_WHISPERS = 50
@@ -206,9 +195,9 @@ io.on('connection', (socket) =>
     const uuid = socket.id
     console.log(`[+] ${uuid} connected  (${players.size + 1} players)`)
 
-    // ── Player presence ───────────────────────────────────────────────────────
-    players.set(uuid, { px: 0, py: 0, pz: 0, qx: 0, qy: 0, qz: 0, qw: 1 })
+    players.set(uuid, { px: 0, py: 0, pz: 0, qx: 0, qy: 0, qz: 0, qw: 1, name: '' })
 
+    // Send existing players
     const existingPlayers = {}
     for(const [id, data] of players.entries())
         if(id !== uuid) existingPlayers[id] = data
@@ -216,16 +205,40 @@ io.on('connection', (socket) =>
     socket.emit('init', { players: existingPlayers })
     socket.broadcast.emit('playerJoined', { uuid, ...players.get(uuid) })
 
+    // Position updates
     socket.on('update', (data) =>
     {
-        players.set(uuid, data)
+        const player = players.get(uuid)
+        if(player)
+        {
+            player.px = data.px; player.py = data.py; player.pz = data.pz
+            player.qx = data.qx; player.qy = data.qy; player.qz = data.qz; player.qw = data.qw
+        }
         socket.broadcast.emit('playerUpdate', { uuid, ...data })
     })
 
-    // ── World state snapshot for this new player ──────────────────────────────
+    // World snapshot for late-joiners
     socket.emit('worldInit', {
         tornadoRunning,
         whispers: [...activeWhispers.values()],
+    })
+
+    // ── Player name ───────────────────────────────────────────────────────────
+    socket.on('setName', ({ name }) =>
+    {
+        const clean = String(name || '').slice(0, 50).trim()
+        const player = players.get(uuid)
+        if(player) player.name = clean
+        socket.broadcast.emit('remoteNameUpdate', { uuid, name: clean })
+    })
+
+    // ── Chat ──────────────────────────────────────────────────────────────────
+    socket.on('chatMessage', ({ message }) =>
+    {
+        const clean = String(message || '').trim().slice(0, 60)
+        if(!clean) return
+        const player = players.get(uuid)
+        socket.broadcast.emit('remoteChatMessage', { uuid, message: clean, name: player?.name || '' })
     })
 
     // ── Explosions ────────────────────────────────────────────────────────────
@@ -247,10 +260,7 @@ io.on('connection', (socket) =>
         if(data?.id)
         {
             if(activeWhispers.size >= MAX_WHISPERS)
-            {
-                const firstKey = activeWhispers.keys().next().value
-                activeWhispers.delete(firstKey)
-            }
+                activeWhispers.delete(activeWhispers.keys().next().value)
             activeWhispers.set(data.id, data)
         }
         socket.broadcast.emit('remoteWhisperInsert', data)

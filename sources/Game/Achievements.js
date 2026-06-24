@@ -433,11 +433,13 @@ export class Achievements
             hacker:            { icon: '🔒', tip: 'This achievement cannot be unlocked by normal means.' },
         }
 
+        let achievementIndex = 0
         for(const [ name, title, description, total ] of achievementsData)
         {
             const achievement = {
                 total,
-                achieved: false
+                achieved: false,
+                index: achievementIndex++,
             }
             const group = this.groups.get(name)
             group.items.push(achievement)
@@ -523,6 +525,9 @@ export class Achievements
                             this.game.menu.open('achievements')
                         }
                     )
+
+                    // Fire event so HavPoints and other systems can react
+                    this.events.trigger('achieve', [achievement])
                 }
             }
         }
