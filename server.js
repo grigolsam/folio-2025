@@ -155,7 +155,7 @@ app.post('/api/player/:address/achievement', async (req, res) =>
     const { points } = req.body || {}
     const pts = Math.max(0, parseInt(points) || 0)
 
-    if(!pool) return res.json({ hav_points: pts })
+    if(!pool) return res.json({ ok: true })
 
     try
     {
