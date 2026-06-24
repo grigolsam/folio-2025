@@ -167,7 +167,7 @@ export class Multiplayer
         const whispers = this.game.world?.whispers
         if(!whispers?.menu?.inputGroup) return
 
-        // This handler runs when Bruno's server is NOT connected (our standalone Railway deploy).
+        // This handler runs when the original server is NOT connected (our standalone Railway deploy).
         // When the form is submitted and the original handler is gated out by !server.connected,
         // we take over and send the whisper via Socket.io instead.
         const submitViaSocket = (e) =>
@@ -204,8 +204,8 @@ export class Multiplayer
             if(e.key === 'Enter') submitViaSocket()
         })
 
-        // Relay whispers received from Bruno's server to Socket.io peers
-        // (active only when Bruno's server IS connected — avoids duplication otherwise)
+        // Relay whispers received from the original server to Socket.io peers
+        // (active only when that server IS connected — avoids duplication otherwise)
         this.game.server.events.on('message', (serverData) =>
         {
             if(!this.socket?.connected || !this.game.server.connected) return
