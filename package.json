@@ -26,6 +26,7 @@
     "camera-controls": "^3.1.2",
     "dotenv": "^17.2.3",
     "emoji-regex": "^10.4.0",
+    "express": "^5.2.1",
     "glob": "^13.0.0",
     "gsap": "^3.12.5",
     "howler": "^2.2.4",

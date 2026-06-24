@@ -14,8 +14,7 @@ export class Multiplayer
         this.sendInterval = 1 / 20
         this.lastSendTime = -Infinity
 
-        if(import.meta.env.VITE_MULTIPLAYER_URL)
-            this.connect()
+        this.connect()
 
         this.tickCallback = () => { this.update() }
         this.game.ticker.events.on('tick', this.tickCallback, 11)
@@ -23,7 +22,10 @@ export class Multiplayer
 
     connect()
     {
-        this.socket = io(import.meta.env.VITE_MULTIPLAYER_URL, {
+        // In dev: use VITE_MULTIPLAYER_URL (e.g. http://localhost:3001)
+        // In production on Railway: same origin serves both frontend and socket
+        const url = import.meta.env.VITE_MULTIPLAYER_URL || window.location.origin
+        this.socket = io(url, {
             transports: ['websocket'],
         })
 
