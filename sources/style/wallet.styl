@@ -30,11 +30,18 @@
         pointer-events none
         user-select none
 
+        @media only screen and (max-width 480px)
+            display none
+
     .navbar-right
         // Leave 54px on the right for the existing menu-trigger button (44px + gap)
         margin-right 54px
         display flex
         align-items center
+
+        @media only screen and (max-width 520px)
+            margin-right 48px
+            gap 5px
 
     .wallet-trigger
         display flex
@@ -262,6 +269,11 @@
     pointer-events all
     animation walletGlow 2.8s ease-in-out infinite
     transition background 0.2s, border-color 0.2s
+
+    @media only screen and (max-width 520px)
+        padding 5px 10px
+        font-size 0.65rem
+        gap 4px
 
     html.input-filter-modal &,
     html.input-filter-cinematic &,

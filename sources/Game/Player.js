@@ -22,8 +22,14 @@ export class Player
         this.suspensions = ['low', 'low', 'low', 'low']
 
         const respawn = this.game.respawns.getDefault()
+        const initScatter = this._spawnScatter(4)
+        const initPos = {
+            x: respawn.position.x + initScatter.x,
+            y: respawn.position.y,
+            z: respawn.position.z + initScatter.z,
+        }
 
-        this.position = respawn.position.clone()
+        this.position = new THREE.Vector3(initPos.x, initPos.y, initPos.z)
         this.basePosition = this.position.clone()
         this.position2 = new THREE.Vector2(this.position.x, this.position.z)
         this.rotationY = 0
@@ -36,10 +42,10 @@ export class Player
         this.setFlip()
         this.setTimePlayed()
 
-        this.game.physicalVehicle.chassis.physical.initialState.position.x = respawn.position.x
-        this.game.physicalVehicle.chassis.physical.initialState.position.y = respawn.position.y
-        this.game.physicalVehicle.chassis.physical.initialState.position.z = respawn.position.z
-        this.game.physicalVehicle.moveTo(respawn.position, respawn.rotation)
+        this.game.physicalVehicle.chassis.physical.initialState.position.x = initPos.x
+        this.game.physicalVehicle.chassis.physical.initialState.position.y = initPos.y
+        this.game.physicalVehicle.chassis.physical.initialState.position.z = initPos.z
+        this.game.physicalVehicle.moveTo(initPos, respawn.rotation)
 
         this.game.ticker.events.on('tick', () =>
         {
@@ -466,6 +472,14 @@ export class Player
         }, 1000)
     }
 
+    // Returns a random {x, z} offset within a circle of the given radius
+    _spawnScatter(radius = 4)
+    {
+        const angle = Math.random() * Math.PI * 2
+        const dist  = Math.random() * radius
+        return { x: Math.cos(angle) * dist, z: Math.sin(angle) * dist }
+    }
+
     respawn(respawnName = null, callback = null)
     {
         this.game.overlay.show(() =>
@@ -476,9 +490,17 @@ export class Player
             // Find respawn
             let respawn = respawnName ? this.game.respawns.getByName(respawnName) : this.game.respawns.getClosest(this.position)
 
+            // Scatter so multiple players don't land in the same spot
+            const s = this._spawnScatter(4)
+            const spawnPos = {
+                x: respawn.position.x + s.x,
+                y: respawn.position.y,
+                z: respawn.position.z + s.z,
+            }
+
             // Update physical vehicle
             this.game.physicalVehicle.moveTo(
-                respawn.position,
+                spawnPos,
                 respawn.rotation
             )
             

@@ -115,6 +115,35 @@
             fill currentColor
             flex-shrink 0
 
+// ── Mobile splash adjustments ─────────────────────────────────────────────────
+
+@media only screen and (max-width 480px)
+    #mode-splash
+        .spl-logo
+            font-size clamp(2.8rem, 14vw, 4.5rem)
+            letter-spacing 4px
+
+        .spl-tag
+            font-size .75rem
+            margin 0 0 2.2rem
+
+        .spl-actions
+            flex-direction column
+            width 100%
+            max-width 280px
+
+        .spl-btn
+            width 100%
+            justify-content center
+            clip-path none
+            border-radius 10px
+
+        .spl-hint
+            font-size .7rem
+
+        .spl-x-link
+            margin-top 1.4rem
+
 // Phantom install modal (from splash)
 #splash-phantom-overlay
     position fixed
