@@ -80,6 +80,7 @@
         <div class="js-navbar navbar">
             <div class="navbar-brand">BrimoZ</div>
             <div class="navbar-right">
+                <button class="js-guest-badge guest-badge" style="display:none" onclick="document.querySelector('.js-guest-overlay').classList.add('is-open')">👤 Guest Mode</button>
                 <button class="js-wallet-trigger wallet-trigger">
                     <span class="wallet-coin">◈</span>
                     <span class="js-wallet-balance-nav wallet-balance-nav">0</span>
@@ -118,6 +119,19 @@
                     </div>
                 </div>
                 <div class="js-wallet-feedback wallet-feedback"></div>
+            </div>
+        </div>
+
+        <!-- Guest mode overlay (shown when playerMode=guest tries to access wallet/achievements) -->
+        <div class="js-guest-overlay guest-overlay">
+            <div class="guest-modal">
+                <div class="guest-modal-icon">🔒</div>
+                <h2 class="guest-modal-title">Connect Wallet to Unlock</h2>
+                <p class="guest-modal-desc">You're playing as a guest. Connect your Phantom wallet to earn BMZ tokens, track achievements, and unlock your full profile.</p>
+                <div class="guest-modal-acts">
+                    <button class="guest-btn-secondary" onclick="document.querySelector('.js-guest-overlay').classList.remove('is-open')">Continue as Guest</button>
+                    <button class="guest-btn-primary" onclick="window.location.href='/'">Connect Wallet →</button>
+                </div>
             </div>
         </div>
 

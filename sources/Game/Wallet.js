@@ -24,9 +24,11 @@ export class Wallet
         }
 
         this.feedbackTimer = null
+        this.isGuest = localStorage.getItem('playerMode') === 'guest'
 
         this.updateDisplay()
         this.bindEvents()
+        this.applyGuestMode()
     }
 
     // ── Display ───────────────────────────────────────────────────────────────
@@ -66,6 +68,11 @@ export class Wallet
 
     openPanel()
     {
+        if(localStorage.getItem('playerMode') === 'guest')
+        {
+            document.querySelector('.js-guest-overlay')?.classList.add('is-open')
+            return
+        }
         this.el.panel.classList.add('is-open')
         this.el.trigger.classList.add('is-open')
     }
@@ -106,6 +113,15 @@ export class Wallet
         this.updateDisplay()
         this.el.withdrawInput.value = ''
         this.showFeedback(`-${this.format(amount)} BMZ withdrawn`, 'success')
+    }
+
+    // ── Guest mode ────────────────────────────────────────────────────────────
+
+    applyGuestMode()
+    {
+        if(!this.isGuest) return
+        const badge = document.querySelector('.js-guest-badge')
+        if(badge) badge.style.display = 'inline-flex'
     }
 
     // ── Events ────────────────────────────────────────────────────────────────
