@@ -5,234 +5,234 @@ export default
 [
     [
         'landingLeave',
-        'I’m going on an adventure!',
-        'Get out of the landing area.',
+        "Explorer's First Step",
+        'Leave the Haven landing zone.',
         1
     ],
     [
         'areas',
-        'Traveler',
-        'Vist every area.',
+        'World Wanderer',
+        'Visit every zone in Haven World.',
         13,
         true // Unique
     ],
     [
         'projects',
-        'But can you fix the wifi?',
-        'Check every project in the <strong>projects</strong> area.',
+        'Zone Archivist',
+        'Unlock every Haven zone in the <strong>zones</strong> area.',
         projectsData.length,
         true // Unique
     ],
     [
         'lab',
-        'I\'m a bit of a scientist myself',
-        'Check every project in the <strong>lab</strong> area.',
+        'Secret Seeker',
+        'Discover every secret in the <strong>lab</strong> area.',
         labData.length,
         true // Unique
     ],
     [
         'cookie',
-        'Wake & bake',
-        'Accept <strong>1</strong> cookies.',
+        'Sweet Deal',
+        'Accept <strong>1</strong> reward.',
         1
     ],
     [
         'cookie',
-        'Making some dough',
-        'Accept <strong>10</strong> cookies.',
+        'Cookie Monster',
+        'Accept <strong>10</strong> rewards.',
         10
     ],
     [
         'cookie',
-        'So baked right now',
-        'Accept <strong>100</strong> cookies.',
+        'Reward Hoarder',
+        'Accept <strong>100</strong> rewards.',
         100
     ],
     [
         'cookie',
-        'Cookie Clicker',
-        'Accept <strong>1000</strong> cookies.',
+        'Endless Greed',
+        'Accept <strong>1000</strong> rewards.',
         1000
     ],
     [
         'whisper',
-        'It\'s About Sending A Message',
-        'Post a whisper.',
+        'Signal Sent',
+        'Leave a whisper in the world.',
         1
     ],
     [
         'sea',
-        'Under the sea',
-        'Go make friend with the fishes.',
+        'Deep Diver',
+        'Explore the underwater depths.',
         1
     ],
     [
         'upsideDown',
-        'Turtle',
-        'Get upside down.',
+        'Wrong Side Up',
+        'Flip your vehicle upside down.',
         1
     ],
     [
         'frontFlip',
-        'Teeth first',
-        'Do a front flip and land on your 4 wheels.',
+        'Nose Dive',
+        'Land a front flip on all 4 wheels.',
         1
     ],
     [
         'backFlip',
-        'Flip of faith',
-        'Do a back flip and land on your 4 wheels.',
+        'Jump of Faith',
+        'Land a back flip on all 4 wheels.',
         1
     ],
     [
         'suspensions',
-        'Lowrider',
-        'Use the vehicle suspensions.',
+        'Bounce King',
+        'Max out your vehicle suspensions.',
         4
     ],
     [
         'honk',
-        'Honk',
-        'Honk me like one of your french driver.',
+        'Road Rage',
+        'Honk <strong>10</strong> times.',
         10
     ],
     [
         'explosiveCrates',
-        'Great Explosion Murder God Dynamight',
-        'Blow up every explosive crate.',
+        'Chain Reaction',
+        'Detonate every explosive crate.',
         20,
         true // Unique
     ],
     [
         'goHigh',
-        'Limit the sky',
-        'Reach <strong>15 meters</strong> high.',
+        'Sky Scraper',
+        'Reach <strong>15 meters</strong> in the air.',
         15
     ],
     [
         'strike',
-        'F*** it, dude. Let\'s go bowling',
-        'Accomplished a strike.',
+        'Pinpoint Precision',
+        'Pull off a perfect strike.',
         1
     ],
     [
         'toiletDown',
-        'Do not disturb',
-        'Knock down the latrine.',
+        'Throne Destroyer',
+        'Knock down the outhouse.',
         1
     ],
     [
         'circuitFinish',
-        'Participation medal',
-        'Finish a race.',
+        'First Lap',
+        'Complete a circuit race.',
         1
     ],
     [
         'circuitFinishFast',
-        'KA-CHOW!',
-        'Finish a race in less than <strong>30s</strong>.',
+        'Speed Demon',
+        'Finish a race in less than <strong>30 seconds</strong>.',
         1
     ],
     [
         'circuitLeaderboard',
-        'Early Bird gets the Worm',
-        'Make it to the leaderboard.',
+        'Top Racer',
+        'Make it to the circuit leaderboard.',
         1
     ],
     [
         'fullDay',
-        'Don’t you have work to do?',
-        'Spend a full day cycle here in one go.',
+        'Day Tripper',
+        'Survive a full day cycle without leaving.',
         1
     ],
     [
         'distanceDriven',
-        'Baby step',
-        'Drive 1km.',
+        'First Mile',
+        'Drive your first kilometer.',
         1
     ],
     [
         'distanceDriven',
-        'Are we there yet?',
-        'Drive 10km.',
+        'Road Runner',
+        'Drive <strong>10km</strong> across Haven.',
         10
     ],
     [
         'distanceDriven',
-        'Honey, I’m home!',
-        'Drive 100km.',
+        'Long Hauler',
+        'Drive <strong>100km</strong> across Haven.',
         100
     ],
     [
         'sacrifice',
-        'One for the god of Chaos',
-        'Sacrifice yourself into the altar.',
+        'Dark Offering',
+        'Offer yourself at the altar.',
         1
     ],
     [
         'cataclysm',
-        'Witness me!',
-        'Witness a cataclysm',
+        'Eye of the Storm',
+        'Witness a world cataclysm.',
         1
     ],
     [
         'weatherSnow',
-        'Do you want to build a snowman?',
-        'Witness snowy weather.',
+        'Winter Haven',
+        'Experience a snowfall in Haven.',
         1
     ],
     [
         'weatherRain',
-        'I’m singing in the rain',
-        'Witness a rainy weather.',
+        'Storm Chaser',
+        "Drive through Haven's rain.",
         1
     ],
     [
         'lightning',
-        '1.21 Gigawatts!',
-        'Get hit by a lightning.',
+        'Charged Up',
+        'Take a direct lightning strike.',
         1
     ],
     [
         'waterfall',
-        'Gamer instinct',
-        'What did you expect? A treasure?',
+        'No Treasure Here',
+        "Discover the waterfall's secret.",
         1
     ],
     [
         'fan',
-        'You’re my only fan',
-        'Spawn a fan.',
+        'Air Support',
+        'Deploy a wind fan.',
         1
     ],
     [
         'reset',
-        'Clean your room',
-        'Put back everything as it was.',
+        'Fresh Start',
+        'Reset the world to its original state.',
         1
     ],
     [
         'statueDown',
-        'Revolution!',
-        'Tear that statue down.',
+        'Monument Breaker',
+        'Topple the monument.',
         1
     ],
     [
         'konami',
-        'Up up down down…',
-        'You know the rest.',
+        'Old School',
+        'Enter the legendary code.',
         1
     ],
     [
         'debug',
-        'It\'s not a bug, it\'s a feature',
-        'Access the debug UI.',
+        'Dev Mode',
+        'Open the debug interface.',
         1
     ],
     [
         'hacker',
-        'Hacker',
-        'This one can’t be achieved.',
+        'Ghost Protocol',
+        'This achievement cannot be unlocked.',
         1
     ],
 ]
