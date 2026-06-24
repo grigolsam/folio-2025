@@ -72,7 +72,7 @@ export class HavPoints
 
     hookAchievements()
     {
-        this.game.achievements.events.on('achieve', ([achievement]) =>
+        this.game.achievements.events.on('achieve', (achievement) =>
         {
             const pts = POINTS[achievement.index] ?? 0
             if(pts <= 0) return
