@@ -50,22 +50,25 @@ export class DayCycles extends Cycles
 
         return [
             [
-                { properties: presets.day, stop: 0.0 }, // day
-                { properties: presets.day, stop: 0.15 }, // day
-                { properties: presets.dusk, stop: 0.25 }, // Dusk
-                { properties: presets.night, stop: 0.35 }, // Night
-                { properties: presets.night, stop: 0.6 }, // Night
-                { properties: presets.dawn, stop: 0.8 }, // Dawn
-                { properties: presets.day, stop: 0.9 }, // day
+                { properties: presets.day,   stop: 0.00 }, // morning — bright start
+                { properties: presets.day,   stop: 0.78 }, // late afternoon — still full day
+                { properties: presets.dusk,  stop: 0.84 }, // sunset transition (~6%)
+                { properties: presets.night, stop: 0.88 }, // night begins (~4%)
+                { properties: presets.night, stop: 0.91 }, // peak night — brief dark (~3%)
+                { properties: presets.dawn,  stop: 0.95 }, // sunrise transition (~4%)
+                { properties: presets.day,   stop: 0.98 }, // morning returns (~3%)
+                // createKeyframes adds a fake stop at 1.0 mirroring stop 0.0 (day)
+                // so 0.98→1.0 stays bright, and the cycle wraps cleanly into day
             ]
         ]
+        // Distribution: ~80% day (0.00–0.78 + 0.98–1.0), ~10% transitions, ~10% night
     }
 
     getIntervalDescriptions()
     {
         return [
-            { name: 'night', start: 0.25, end: 0.7 },
-            { name: 'deepNight', start: 0.35, end: 0.6 },
+            { name: 'night',     start: 0.84, end: 0.95 },
+            { name: 'deepNight', start: 0.88, end: 0.91 },
         ]
     }
 }
