@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu'
 import { color, float, Fn, instancedArray, mix, normalWorld, positionGeometry, step, texture, uniform, uv, vec2, vec3, vec4 } from 'three/tsl'
+import { TextCanvas } from '../../TextCanvas.js'
 import { Inputs } from '../../Inputs/Inputs.js'
 import { InteractivePoints } from '../../InteractivePoints.js'
 import { Area } from './Area.js'
@@ -25,16 +26,45 @@ export class LandingArea extends Area
     {
         const references = this.references.items.get('letters')
 
+        let cx = 0, cy = 0, cz = 0
         for(const reference of references)
         {
-            const physical = reference.userData.object.physical
-            physical.colliders[0].setActiveEvents(this.game.RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS)
-            physical.colliders[0].setContactForceEventThreshold(5)
-            physical.onCollision = (force, position) =>
-            {
-                this.game.audio.groups.get('hitBrick').playRandomNext(force, position)
-            }
+            // Hide old letter geometry
+            reference.visible = false
+
+            // Accumulate position for center calculation
+            cx += reference.position.x
+            cy += reference.position.y
+            cz += reference.position.z
         }
+
+        if(references.length > 0)
+        {
+            cx /= references.length
+            cy /= references.length
+            cz /= references.length
+            this.setHavenText(new THREE.Vector3(cx, Math.max(cy, 1.5) + 2.5, cz))
+        }
+    }
+
+    setHavenText(position)
+    {
+        const textCanvas = new TextCanvas('Arial', 'bold', 200, 1024, 256, 2)
+        textCanvas.updateText('HAVEN')
+
+        const material = new THREE.MeshBasicNodeMaterial({ transparent: true, side: THREE.DoubleSide })
+        material.outputNode = Fn(() =>
+        {
+            const t = texture(textCanvas.texture, uv())
+            t.r.lessThan(0.1).discard()
+            return vec4(vec3(2.5), 1)
+        })()
+
+        const geometry = new THREE.PlaneGeometry(10, 2.5)
+        const mesh = new THREE.Mesh(geometry, material)
+        mesh.position.copy(position)
+        mesh.rotation.y = Math.PI
+        this.game.scene.add(mesh)
     }
 
     setKiosk()

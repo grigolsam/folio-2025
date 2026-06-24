@@ -66,7 +66,18 @@ export class CareerArea extends Area
         this.lines.items = []
         this.lines.activeElevation = 2.5
         this.lines.padding = 0.25
-        
+
+        const milestones = [
+            { title: 'THE BEGINNING',       sub: 'Haven was discovered by the first drivers' },
+            { title: 'FIRST ROADS',         sub: 'The circuit was built by early explorers' },
+            { title: 'THE GREAT EXPANSION', sub: '13 zones emerged across the world' },
+            { title: 'FIRST STORM',         sub: 'The cataclysm shaped the landscape forever' },
+            { title: 'THE MARKETPLACE',     sub: 'Trade and economy came to Haven' },
+            { title: 'MULTIPLAYER ERA',     sub: 'Thousands of drivers joined the world' },
+            { title: 'SOLANA INTEGRATION',  sub: 'Earn real rewards for your adventures' },
+            { title: 'THE FUTURE',          sub: 'What will you build in Haven?' },
+        ]
+
         const lineGroups = this.references.items.get('line')
 
         const colors = {
@@ -76,6 +87,7 @@ export class CareerArea extends Area
             green: uniform(color('#a2ffab'))
         }
 
+        // First pass: collect line metadata (no material yet)
         for(const group of lineGroups)
         {
             const line = {}
@@ -83,59 +95,59 @@ export class CareerArea extends Area
             line.size = parseFloat(line.group.userData.size)
             line.hasEnd = line.group.userData.hasEnd
             line.color = line.group.userData.color
-            line.texture = this.game.resources[`${line.group.userData.texture}Texture`]
 
             line.stone = line.group.children.find(child => child.name.startsWith('stone'))
             line.stone.position.y = 0
-            
+
             line.origin = line.group.position.clone()
-            
+
             line.isIn = false
             line.isUp = false
             line.elevationTarget = 0
             line.offsetTarget = 0
             line.labelReveal = uniform(0)
 
-            {
-                line.textMesh = line.stone.children.find(child => child.name.startsWith('careerText'))
-
-                const material = new THREE.MeshLambertNodeMaterial({ transparent: true })
-                
-                const baseColor = colors[line.color]
-
-                material.outputNode = Fn(() =>
-                {
-                    const baseUv = uv().toVar()
-
-                    step(baseUv.x, line.labelReveal).lessThan(0.5).discard()
-
-                    const textureColor = texture(line.texture, baseUv)
-
-                    const alpha = step(0.1, max(textureColor.r, textureColor.g))
-
-                    const emissiveColor = baseColor.div(luminance(baseColor)).mul(1.7)
-
-                    const maskColor = color('#251f2b')
-                    const finalColor = mix(maskColor, emissiveColor, textureColor.r)
-                    
-                    return vec4(finalColor, alpha)
-                })()
-
-                // Mesh
-                line.textMesh.castShadow = false
-                line.textMesh.receiveShadow = false
-                line.textMesh.material = material
-            }
+            line.textMesh = line.stone.children.find(child => child.name.startsWith('careerText'))
 
             this.lines.items.push(line)
         }
 
+        // Sort spatially so milestones appear in order as player drives through
         this.lines.items.sort((a, b) => b.origin.z - a.origin.z)
 
-        let i = 0
-        for(const line of this.lines.items)
+        // Second pass: assign milestone canvas textures and build materials in spatial order
+        for(let i = 0; i < this.lines.items.length; i++)
         {
-            line.index = i++
+            const line = this.lines.items[i]
+            line.index = i
+
+            const milestone = milestones[i] || milestones[milestones.length - 1]
+            line.texture = this.createLabelTexture(milestone.title, milestone.sub)
+
+            const material = new THREE.MeshLambertNodeMaterial({ transparent: true })
+            const baseColor = colors[line.color]
+
+            material.outputNode = Fn(() =>
+            {
+                const baseUv = uv().toVar()
+
+                step(baseUv.x, line.labelReveal).lessThan(0.5).discard()
+
+                const textureColor = texture(line.texture, baseUv)
+
+                const alpha = step(0.1, max(textureColor.r, textureColor.g))
+
+                const emissiveColor = baseColor.div(luminance(baseColor)).mul(1.7)
+
+                const maskColor = color('#251f2b')
+                const finalColor = mix(maskColor, emissiveColor, textureColor.r)
+
+                return vec4(finalColor, alpha)
+            })()
+
+            line.textMesh.castShadow = false
+            line.textMesh.receiveShadow = false
+            line.textMesh.material = material
         }
 
         // Debug
@@ -146,6 +158,52 @@ export class CareerArea extends Area
             this.game.debug.addThreeColorBinding(this.debugPanel, colors.purple.value, 'purple')
             this.game.debug.addThreeColorBinding(this.debugPanel, colors.green.value, 'green')
         }
+    }
+
+    createLabelTexture(title, subtitle)
+    {
+        const canvas = document.createElement('canvas')
+        canvas.width = 2048
+        canvas.height = 512
+        const ctx = canvas.getContext('2d')
+
+        ctx.fillStyle = '#000000'
+        ctx.fillRect(0, 0, 2048, 512)
+
+        ctx.fillStyle = '#ffffff'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+
+        // Title — large bold
+        ctx.font = 'bold 148px Arial'
+        ctx.fillText(title, 1024, 155)
+
+        // Subtitle — wrap if needed
+        ctx.font = '600 72px Arial'
+        const words = subtitle.split(' ')
+        let l1 = '', l2 = ''
+        for(const w of words)
+        {
+            if((l1 + ' ' + w).trim().length <= 30) l1 = (l1 + ' ' + w).trim()
+            else l2 = (l2 + ' ' + w).trim()
+        }
+        if(l2)
+        {
+            ctx.fillText(l1, 1024, 320)
+            ctx.fillText(l2, 1024, 415)
+        }
+        else
+        {
+            ctx.fillText(subtitle, 1024, 360)
+        }
+
+        const tex = new THREE.Texture(canvas)
+        tex.needsUpdate = true
+        tex.minFilter = THREE.LinearFilter
+        tex.magFilter = THREE.LinearFilter
+        tex.generateMipmaps = false
+        tex.flipY = false
+        return tex
     }
 
     setYears()
