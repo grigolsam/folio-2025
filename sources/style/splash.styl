@@ -8,9 +8,25 @@
     flex-direction column
     align-items center
     justify-content center
-    background radial-gradient(ellipse 90% 70% at 50% 20%, #1a0d2e 0%, #08080f 65%)
+    background-image url('/ui/splash-bg.jpg')
+    background-size cover
+    background-position center
+    background-color #0a0810
     font-family 'Nunito', sans-serif
     padding 24px
+
+    // Dark overlay so text stays readable over the background image
+    &::before
+        content ''
+        position absolute
+        inset 0
+        background linear-gradient(180deg, rgba(10,8,20,.55) 0%, rgba(10,8,20,.72) 100%)
+        pointer-events none
+
+    // All direct children sit above the ::before overlay
+    > *
+        position relative
+        z-index 1
 
     .spl-logo
         font-family 'Amatic SC', cursive
@@ -78,6 +94,27 @@
         margin 1.4rem 0 0
         text-align center
 
+    .spl-x-link
+        display inline-flex
+        align-items center
+        gap .45rem
+        margin-top 1.8rem
+        color rgba(255,255,255,.45)
+        font-size .8rem
+        font-weight 700
+        letter-spacing .08em
+        text-decoration none
+        transition color .2s
+
+        &:hover
+            color rgba(255,255,255,.9)
+
+        svg
+            width 16px
+            height 16px
+            fill currentColor
+            flex-shrink 0
+
 // Phantom install modal (from splash)
 #splash-phantom-overlay
     position fixed
@@ -141,3 +178,84 @@
     color #ff9a3c !important
     font-size .78rem !important
     opacity .9
+
+// ── In-game X (Twitter) trigger button ────────────────────────────────────────
+
+.x-trigger
+    display none
+    position absolute
+    right 0
+    top 170px
+    width 44px
+    height 44px
+    z-index 9
+    -webkit-user-select none
+    -moz-user-select none
+    user-select none
+    text-decoration none
+
+    html.is-started &
+        display block
+
+    html.input-filter-menu &
+    html.input-filter-cinematic &
+    html.input-filter-intro &
+        pointer-events none
+
+    --hover-translate 4px
+
+    html:not(.is-mode-touch) &:hover
+        .button-inner
+            transform translateX(-4px)
+
+            &::after
+                opacity 0.8
+
+            .icon-container
+                opacity 1
+
+    .button-inner
+        position absolute
+        top 0
+        left 0
+        width calc(100% + var(--hover-translate))
+        height 100%
+        background radial-gradient(ellipse at top right, #1a1a2a, #0d0d18)
+        transition transform 0.15s 0.15s
+
+        &::before
+            content ''
+            position absolute
+            top 0
+            left 0
+            right 0
+            bottom 0
+            border-left 1px solid rgba(255,255,255,0.25)
+            border-bottom 1px solid rgba(255,255,255,0.25)
+
+        &::after
+            content ''
+            position absolute
+            top 0
+            left 0
+            right 0
+            bottom 0
+            background rgba(255,255,255,0.05)
+            opacity 0
+            transition opacity 0.3s
+
+    .icon-container
+        position absolute
+        display flex
+        align-items center
+        justify-content center
+        width 44px
+        height 100%
+        right 0
+        opacity 0.75
+        transition opacity 0.3s
+
+        svg
+            width 18px
+            height 18px
+            fill white
