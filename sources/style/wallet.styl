@@ -1,0 +1,244 @@
+// ─── Navbar ──────────────────────────────────────────────────────────────────
+
+.navbar
+    display none
+    position absolute
+    top 0
+    left 0
+    right 0
+    height 54px
+    align-items center
+    justify-content space-between
+    padding 0 0 0 16px
+    // Fade-out gradient so the game shows through at the bottom
+    background linear-gradient(to bottom, rgba(20, 16, 26, 0.82) 0%, rgba(20, 16, 26, 0) 100%)
+    z-index 8
+    pointer-events none
+
+    html.is-started &
+        display flex
+
+    html.input-filter-intro &
+        display none
+
+    .navbar-brand
+        font-family "Amatic SC", sans-serif
+        font-weight 700
+        font-size 1.5rem
+        color rgba(255, 255, 255, 0.75)
+        letter-spacing 2px
+        pointer-events none
+        user-select none
+
+    .navbar-right
+        // Leave 54px on the right for the existing menu-trigger button (44px + gap)
+        margin-right 54px
+        display flex
+        align-items center
+
+    .wallet-trigger
+        display flex
+        align-items center
+        gap 5px
+        padding 5px 13px
+        background rgba(37, 31, 43, 0.85)
+        border 1px solid rgba(255, 255, 255, 0.22)
+        border-radius 20px
+        color #ffffff
+        font-family "Nunito", sans-serif
+        font-size 0.78rem
+        font-weight 700
+        cursor pointer
+        pointer-events auto
+        letter-spacing 0.4px
+        backdrop-filter blur(8px)
+        transition border-color 0.15s, background 0.15s
+
+        html.input-filter-modal &,
+        html.input-filter-cinematic &,
+        html.input-filter-intro &
+            pointer-events none
+            opacity 0.4
+
+        html:not(.is-mode-touch) &:hover
+            border-color rgba(255, 255, 255, 0.55)
+            background rgba(55, 45, 65, 0.92)
+
+        &.is-open
+            border-color rgba(255, 255, 255, 0.5)
+
+        .wallet-coin
+            color #e8c84a
+            font-size 1rem
+            line-height 1
+
+        .wallet-balance-nav
+            font-size 0.88rem
+            font-weight 900
+            min-width 20px
+            text-align right
+
+        .wallet-unit
+            opacity 0.5
+            font-size 0.68rem
+            letter-spacing 0.5px
+
+
+// ─── Wallet drop-down panel ───────────────────────────────────────────────────
+
+.wallet-panel
+    position absolute
+    // Sits just below the navbar
+    top 62px
+    // Aligns with the wallet-trigger (54px gap on right for menu button, then panel itself)
+    right 54px
+    width 280px
+    background radial-gradient(ellipse at top left, #2a2133, #1d1721)
+    border 1px solid rgba(255, 255, 255, 0.18)
+    border-radius 12px
+    color #ffffff
+    z-index 12
+    font-family "Nunito", sans-serif
+    opacity 0
+    transform translateY(-6px) scale(0.97)
+    pointer-events none
+    transition opacity 0.18s ease, transform 0.18s ease
+    box-shadow 0 12px 40px rgba(0, 0, 0, 0.55)
+
+    &.is-open
+        opacity 1
+        transform translateY(0) scale(1)
+        pointer-events auto
+
+    .wallet-inner
+        padding 18px 18px 14px
+
+    .wallet-header
+        display flex
+        align-items center
+        justify-content space-between
+        margin-bottom 14px
+
+        .wallet-title
+            font-family "Amatic SC", sans-serif
+            font-weight 700
+            font-size 1.35rem
+            letter-spacing 1px
+
+        .wallet-close
+            opacity 0.45
+            font-size 0.95rem
+            cursor pointer
+            padding 4px 6px
+            border-radius 4px
+            transition opacity 0.12s
+
+            html:not(.is-mode-touch) &:hover
+                opacity 1
+
+    .wallet-balance-block
+        background rgba(255, 255, 255, 0.05)
+        border 1px solid rgba(255, 255, 255, 0.09)
+        border-radius 8px
+        padding 12px 14px
+        margin-bottom 14px
+        text-align center
+
+        .wallet-balance-label
+            font-size 0.65rem
+            opacity 0.45
+            text-transform uppercase
+            letter-spacing 1.5px
+            margin-bottom 8px
+
+        .wallet-balance-row
+            display flex
+            align-items baseline
+            justify-content center
+            gap 6px
+
+            .wallet-coin-big
+                font-size 1.4rem
+                color #e8c84a
+                line-height 1
+                align-self center
+
+            .wallet-balance-display
+                font-size 1.9rem
+                font-weight 900
+                letter-spacing -1px
+                line-height 1
+
+            .wallet-balance-symbol
+                font-size 0.75rem
+                opacity 0.45
+                letter-spacing 0.5px
+
+    .wallet-section
+        margin-bottom 10px
+
+        .wallet-section-label
+            font-size 0.62rem
+            opacity 0.4
+            text-transform uppercase
+            letter-spacing 1.5px
+            margin-bottom 5px
+
+        .wallet-row
+            display flex
+            height 40px
+            border-radius 6px
+            overflow hidden
+            border 1px solid rgba(255, 255, 255, 0.13)
+
+            .wallet-input
+                flex 1
+                padding 0 10px
+                background rgba(255, 255, 255, 0.05)
+                border none
+                color #ffffff
+                font-family "Nunito", sans-serif
+                font-size 0.85rem
+
+                &::placeholder
+                    opacity 0.28
+
+                &:focus
+                    outline none
+                    background rgba(255, 255, 255, 0.09)
+
+                // Hide number spinners
+                &::-webkit-inner-spin-button,
+                &::-webkit-outer-spin-button
+                    -webkit-appearance none
+
+            .wallet-action-btn
+                padding 0 14px
+                background rgba(255, 255, 255, 0.07)
+                border none
+                border-left 1px solid rgba(255, 255, 255, 0.13)
+                color rgba(255, 255, 255, 0.65)
+                font-family "Nunito", sans-serif
+                font-size 0.75rem
+                font-weight 700
+                letter-spacing 0.5px
+                cursor pointer
+                white-space nowrap
+                transition background 0.12s, color 0.12s
+
+                html:not(.is-mode-touch) &:hover
+                    background rgba(255, 255, 255, 0.14)
+                    color #ffffff
+
+    .wallet-feedback
+        min-height 18px
+        font-size 0.75rem
+        text-align center
+        margin-top 6px
+        transition opacity 0.2s
+
+        &.is-success
+            color #d5ff95
+
+        &.is-error
+            color #ff87a2

@@ -49,6 +49,7 @@ import { Options } from './Options.js'
 import gsap from 'gsap'
 import { Map } from './Map.js'
 import { Multiplayer } from './Multiplayer.js'
+import { Wallet } from './Wallet.js'
 
 export class Game
 {
@@ -88,6 +89,7 @@ export class Game
         this.inputs = new Inputs([], [ 'intro' ])
         this.audio = new Audio()
         this.notifications = new Notifications()
+        this.wallet = new Wallet()
         this.rayCursor = new RayCursor()
         this.viewport = new Viewport(this.domElement)
         this.modals = new Modals()

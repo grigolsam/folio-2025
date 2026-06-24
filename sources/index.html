@@ -76,6 +76,51 @@
             </div>
         </div>
 
+        <!-- Navbar -->
+        <div class="js-navbar navbar">
+            <div class="navbar-brand">BrimoZ</div>
+            <div class="navbar-right">
+                <button class="js-wallet-trigger wallet-trigger">
+                    <span class="wallet-coin">◈</span>
+                    <span class="js-wallet-balance-nav wallet-balance-nav">0</span>
+                    <span class="wallet-unit">BMZ</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Wallet panel -->
+        <div class="js-wallet-panel wallet-panel">
+            <div class="wallet-inner">
+                <div class="wallet-header">
+                    <span class="wallet-title">BMZ Rewards</span>
+                    <button class="js-wallet-close wallet-close">✕</button>
+                </div>
+                <div class="wallet-balance-block">
+                    <div class="wallet-balance-label">Available Balance</div>
+                    <div class="wallet-balance-row">
+                        <span class="wallet-coin-big">◈</span>
+                        <span class="js-wallet-balance-display wallet-balance-display">0</span>
+                        <span class="wallet-balance-symbol">BMZ</span>
+                    </div>
+                </div>
+                <div class="wallet-section">
+                    <div class="wallet-section-label">Deposit</div>
+                    <div class="wallet-row">
+                        <input class="js-deposit-input wallet-input" type="number" min="0" step="any" placeholder="Amount…">
+                        <button class="js-deposit-btn wallet-action-btn">Confirm</button>
+                    </div>
+                </div>
+                <div class="wallet-section">
+                    <div class="wallet-section-label">Withdraw</div>
+                    <div class="wallet-row">
+                        <input class="js-withdraw-input wallet-input" type="number" min="0" step="any" placeholder="Amount…">
+                        <button class="js-withdraw-btn wallet-action-btn">Confirm</button>
+                    </div>
+                </div>
+                <div class="js-wallet-feedback wallet-feedback"></div>
+            </div>
+        </div>
+
         <!-- Menu trigger -->
         <button class="js-menu-trigger menu-trigger">
             <div class="button-inner">
