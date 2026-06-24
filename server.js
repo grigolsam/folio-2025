@@ -22,7 +22,7 @@ app.use((_req, res, next) =>
 app.use(express.static(join(__dirname, 'dist')))
 
 // SPA fallback
-app.get('*', (_req, res) =>
+app.use((_req, res) =>
 {
     res.sendFile(join(__dirname, 'dist', 'index.html'))
 })
