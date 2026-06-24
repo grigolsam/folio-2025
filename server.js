@@ -20,9 +20,9 @@ app.use((_req, res, next) =>
 })
 
 app.use(express.json())
-app.use(express.static(join(__dirname, 'dist')))
 
-// ── Page routes ───────────────────────────────────────────────────────────────
+// ── Page routes (must come BEFORE express.static to prevent dist/index.html
+//    from being auto-served by the static middleware for GET /) ─────────────
 app.get('/', (_req, res) =>
 {
     res.sendFile(join(__dirname, 'dist', 'landing.html'))
@@ -32,6 +32,10 @@ app.get('/game', (_req, res) =>
 {
     res.sendFile(join(__dirname, 'dist', 'index.html'))
 })
+
+// index:false prevents the static middleware from auto-serving dist/index.html
+// for any directory request — our explicit routes above handle those instead.
+app.use(express.static(join(__dirname, 'dist'), { index: false }))
 
 // ── API ───────────────────────────────────────────────────────────────────────
 
