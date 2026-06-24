@@ -24,7 +24,7 @@ export class LandingArea extends Area
 
     setLetters()
     {
-        const references = this.references.items.get('letters')
+        const references = this.references.items.get('letters') || this.references.items.get('letter') || []
 
         let cx = 0, cy = 0, cz = 0
         for(const reference of references)

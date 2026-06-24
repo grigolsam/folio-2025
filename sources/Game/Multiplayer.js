@@ -117,11 +117,15 @@ export class Multiplayer
             const name = localStorage.getItem('playerName') ||
                 (() => { const a = localStorage.getItem('walletAddress'); return a ? a.slice(0,4)+'…'+a.slice(-4) : 'Guest' })()
             this.socket.emit('setName', { name })
+
+            // Keep Options server status display in sync
+            this.game.server.events.trigger('connected')
         })
 
         this.socket.on('disconnect', () =>
         {
             console.log('[Multiplayer] disconnected')
+            this.game.server.events.trigger('disconnected')
         })
     }
 

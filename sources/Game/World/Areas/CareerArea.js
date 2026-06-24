@@ -145,9 +145,12 @@ export class CareerArea extends Area
                 return vec4(finalColor, alpha)
             })()
 
-            line.textMesh.castShadow = false
-            line.textMesh.receiveShadow = false
-            line.textMesh.material = material
+            if(line.textMesh)
+            {
+                line.textMesh.castShadow = false
+                line.textMesh.receiveShadow = false
+                line.textMesh.material = material
+            }
         }
 
         // Debug
@@ -209,7 +212,9 @@ export class CareerArea extends Area
     setYears()
     {
         this.year = {}
-        this.year.group = this.references.items.get('year')[0]
+        const yearRefs = this.references.items.get('year')
+        if(!yearRefs?.length) return
+        this.year.group = yearRefs[0]
         this.year.originZ = this.year.group.position.z
         this.year.size = 17
         this.year.offsetTarget = 0
@@ -411,24 +416,27 @@ export class CareerArea extends Area
         }
 
         // Year
-        const delta = this.year.originZ - this.game.player.position.z
-
-        if(delta > this.year.size)
-            this.year.offsetTarget = this.year.size
-        else if(delta < 0)
-            this.year.offsetTarget = 0
-        else
-            this.year.offsetTarget = delta
-
-        const finalPositionZ = this.year.originZ - this.year.offsetTarget
-        this.year.group.position.z += (finalPositionZ - this.year.group.position.z) * this.game.ticker.deltaScaled * 10
-
-        const yearCurrent = this.year.start + Math.floor(this.year.offsetTarget)
-
-        if(yearCurrent !== this.year.current)
+        if(this.year.group)
         {
-            this.year.current = yearCurrent
-            this.year.updateDigits(this.year.current)
+            const delta = this.year.originZ - this.game.player.position.z
+
+            if(delta > this.year.size)
+                this.year.offsetTarget = this.year.size
+            else if(delta < 0)
+                this.year.offsetTarget = 0
+            else
+                this.year.offsetTarget = delta
+
+            const finalPositionZ = this.year.originZ - this.year.offsetTarget
+            this.year.group.position.z += (finalPositionZ - this.year.group.position.z) * this.game.ticker.deltaScaled * 10
+
+            const yearCurrent = this.year.start + Math.floor(this.year.offsetTarget)
+
+            if(yearCurrent !== this.year.current)
+            {
+                this.year.current = yearCurrent
+                this.year.updateDigits(this.year.current)
+            }
         }
     }
 }

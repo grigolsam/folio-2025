@@ -533,6 +533,27 @@
     animation havFloat 1.8s ease-out forwards
     white-space nowrap
 
+// ─── Options preview ──────────────────────────────────────────────────────────
+
+.options-preview
+    background radial-gradient(ellipse at 30% 40%, #1a1040 0%, #0a080f 100%)
+    position relative
+    overflow hidden
+
+    &::after
+        content 'HAVEN'
+        position absolute
+        top 50%
+        left 50%
+        transform translate(-50%, -50%)
+        font-family 'Amatic SC', sans-serif
+        font-size 3.5rem
+        font-weight 700
+        color rgba(255,255,255,0.1)
+        letter-spacing 10px
+        pointer-events none
+        white-space nowrap
+
 @keyframes havFloat
     0%
         opacity 1
