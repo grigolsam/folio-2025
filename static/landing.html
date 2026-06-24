@@ -3,34 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="BrimoZ — An open-world multiplayer driving game on Solana. Drive, explore, complete achievements and earn BMZ tokens.">
-  <title>BrimoZ — Drive. Explore. Earn.</title>
+  <meta name="description" content="HAVEN — Open-world multiplayer driving game. Drive, explore, complete achievements and earn rewards on Solana.">
+  <title>HAVEN — Your World. No Limits.</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Nunito:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
-    /* ── Reset ──────────────────────────────────────────────────────────────── */
+    /* ── Reset ─────────────────────────────────────────────────────────── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:        #08060f;
-      --bg2:       #0e0b1a;
-      --bg3:       #141020;
-      --red1:      #C21515;
-      --red2:      #46123B;
-      --red-glow:  rgba(194,21,21,0.35);
-      --green:     #d5ff95;
-      --gold:      #e8c84a;
+      --bg:        #0a0a0f;
+      --bg2:       #0d0d14;
+      --bg3:       #111118;
+      --blue:      #4fc3f7;
+      --blue-dim:  rgba(79,195,247,0.12);
+      --blue-glow: rgba(79,195,247,0.35);
+      --blue-line: rgba(79,195,247,0.22);
       --white:     #ffffff;
       --muted:     rgba(255,255,255,0.45);
-      --border:    rgba(255,255,255,0.09);
-      --card-bg:   rgba(255,255,255,0.03);
-      --radius:    10px;
-      --font-d:    'Amatic SC', cursive;
-      --font-b:    'Nunito', sans-serif;
+      --border:    rgba(255,255,255,0.07);
+      --card:      rgba(255,255,255,0.025);
+      --font-h:    'Orbitron', sans-serif;
+      --font-b:    'Rajdhani', sans-serif;
       --ease:      cubic-bezier(0.25,0.46,0.45,0.94);
+      --ease-out:  cubic-bezier(0.16,1,0.3,1);
     }
 
     html { scroll-behavior: smooth; }
@@ -40,67 +39,36 @@
       color: var(--white);
       font-family: var(--font-b);
       font-size: 16px;
-      line-height: 1.65;
+      line-height: 1.6;
       overflow-x: hidden;
     }
 
     a { color: inherit; text-decoration: none; }
+    button { cursor: pointer; font-family: var(--font-b); }
 
-    ::-webkit-scrollbar { width: 3px; }
-    ::-webkit-scrollbar-thumb { background: var(--red1); }
+    ::-webkit-scrollbar { width: 2px; }
+    ::-webkit-scrollbar-thumb { background: var(--blue); }
 
-    /* ── Nav ────────────────────────────────────────────────────────────────── */
-    .nav {
-      position: fixed;
-      inset: 0 0 auto;
-      z-index: 100;
-      height: 64px;
-      padding: 0 48px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      transition: background 0.4s var(--ease), border-color 0.4s;
-      border-bottom: 1px solid transparent;
-    }
-
-    .nav.scrolled {
-      background: rgba(8,6,15,0.96);
-      backdrop-filter: blur(16px);
-      border-color: var(--border);
-    }
-
-    .nav-logo {
-      font-family: var(--font-d);
-      font-size: 2.2rem;
-      letter-spacing: 3px;
-      background: linear-gradient(130deg, #fff 50%, var(--red1));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .nav-right { display: flex; gap: 10px; align-items: center; }
-
-    /* ── Buttons ────────────────────────────────────────────────────────────── */
+    /* ── Buttons ────────────────────────────────────────────────────────── */
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 10px 22px;
-      border: none;
-      border-radius: var(--radius);
+      gap: 8px;
+      padding: 12px 28px;
+      border-radius: 4px;
       font-family: var(--font-b);
-      font-size: 0.875rem;
+      font-size: 0.9rem;
       font-weight: 700;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      transition: transform 0.2s var(--ease), box-shadow 0.2s, opacity 0.2s;
-      white-space: nowrap;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: none;
+      transition: all 0.22s var(--ease);
       position: relative;
       overflow: hidden;
+      white-space: nowrap;
     }
 
-    .btn::after {
+    .btn::before {
       content: '';
       position: absolute;
       inset: 0;
@@ -108,48 +76,88 @@
       transition: background 0.2s;
     }
 
-    .btn:hover::after { background: rgba(255,255,255,0.07); }
-    .btn:hover { transform: translateY(-2px); }
-    .btn:active { transform: translateY(0); }
+    .btn:hover::before { background: rgba(255,255,255,0.06); }
+    .btn:hover         { transform: translateY(-2px); }
+    .btn:active        { transform: translateY(0); }
 
-    .btn-ghost {
+    .btn-dark {
       background: rgba(255,255,255,0.06);
-      color: rgba(255,255,255,0.8);
-      border: 1px solid var(--border);
+      color: rgba(255,255,255,0.85);
+      border: 1px solid rgba(255,255,255,0.14);
     }
 
-    .btn-ghost:hover { border-color: rgba(255,255,255,0.25); }
+    .btn-dark:hover { border-color: rgba(255,255,255,0.32); color: #fff; }
 
-    .btn-red {
-      background: radial-gradient(ellipse at top right, var(--red1), var(--red2));
-      color: #fff;
-      box-shadow: 0 4px 20px rgba(194,21,21,0.4);
+    .btn-blue {
+      background: var(--blue);
+      color: #05080f;
+      font-weight: 800;
+      box-shadow: 0 0 0 0 var(--blue-glow);
     }
 
-    .btn-red:hover { box-shadow: 0 6px 32px rgba(194,21,21,0.6); }
+    .btn-blue:hover {
+      background: #74d0f9;
+      box-shadow: 0 0 28px var(--blue-glow), 0 0 0 0 transparent;
+    }
 
-    .btn-solana {
-      background: linear-gradient(135deg, #9945ff, #19fb9b);
-      color: #000;
+    .btn-blue-outline {
+      background: transparent;
+      color: var(--blue);
+      border: 1px solid var(--blue-line);
+    }
+
+    .btn-blue-outline:hover {
+      background: var(--blue-dim);
+      border-color: var(--blue);
+      box-shadow: 0 0 18px var(--blue-glow);
+    }
+
+    .btn-lg { padding: 16px 40px; font-size: 0.95rem; }
+
+    .btn[disabled] { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+
+    /* ── Nav ────────────────────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      height: 68px;
+      padding: 0 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.4s, border-color 0.4s;
+      border-bottom: 1px solid transparent;
+    }
+
+    nav.scrolled {
+      background: rgba(10,10,15,0.95);
+      backdrop-filter: blur(20px);
+      border-color: var(--border);
+    }
+
+    .nav-logo {
+      font-family: var(--font-h);
+      font-size: 1.5rem;
       font-weight: 900;
+      letter-spacing: 0.18em;
+      color: #fff;
     }
 
-    .btn-solana:hover { box-shadow: 0 6px 28px rgba(153,69,255,0.45); }
+    .nav-logo span { color: var(--blue); }
 
-    .btn-lg { padding: 15px 36px; font-size: 1rem; border-radius: 12px; }
+    .nav-right { display: flex; gap: 10px; align-items: center; }
 
-    .btn[disabled] { opacity: 0.6; cursor: not-allowed; pointer-events: none; }
-
-    /* ── Hero ───────────────────────────────────────────────────────────────── */
+    /* ── Hero ───────────────────────────────────────────────────────────── */
     .hero {
       position: relative;
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      padding: 100px 24px 60px;
       overflow: hidden;
+      padding: 0 24px 80px;
     }
 
     #hero-canvas {
@@ -159,54 +167,77 @@
       pointer-events: none;
     }
 
-    .hero-content { position: relative; z-index: 1; max-width: 820px; }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 16px;
-      border: 1px solid var(--border);
-      border-radius: 100px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 28px;
-      animation: fadeDown 0.7s 0.1s both;
+    /* Bottom gradient fade */
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 220px;
+      background: linear-gradient(to bottom, transparent, var(--bg));
+      pointer-events: none;
+      z-index: 1;
     }
 
-    .pulse-dot {
-      width: 6px; height: 6px;
-      border-radius: 50%;
-      background: var(--green);
-      animation: pulse-anim 2s ease-in-out infinite;
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 900px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-b);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 32px;
+      animation: fadeDown 0.6s 0.1s both;
+    }
+
+    .eyebrow-line {
+      width: 32px; height: 1px;
+      background: var(--blue);
       flex-shrink: 0;
     }
 
     .hero-title {
-      font-family: var(--font-d);
-      font-size: clamp(5.5rem, 16vw, 11rem);
-      line-height: 0.88;
-      margin-bottom: 20px;
-      letter-spacing: 4px;
-      background: linear-gradient(170deg, #fff 30%, rgba(194,21,21,0.75) 110%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      filter: drop-shadow(0 0 60px rgba(194,21,21,0.25));
+      font-family: var(--font-h);
+      font-size: clamp(5rem, 18vw, 12rem);
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: 0.06em;
+      color: #fff;
+      text-shadow:
+        0 0 80px rgba(79,195,247,0.15),
+        0 0 160px rgba(79,195,247,0.06);
+      margin-bottom: 28px;
       animation: fadeUp 0.8s 0.2s both;
     }
 
-    .hero-tagline {
-      font-size: clamp(1rem, 2.5vw, 1.35rem);
-      color: rgba(255,255,255,0.6);
+    .hero-sub {
+      font-family: var(--font-b);
+      font-size: clamp(1.15rem, 2.5vw, 1.55rem);
       font-weight: 300;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      margin-bottom: 52px;
+      color: rgba(255,255,255,0.55);
+      letter-spacing: 0.04em;
+      margin-bottom: 18px;
       animation: fadeUp 0.8s 0.35s both;
+    }
+
+    .hero-tagline {
+      font-family: var(--font-b);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 52px;
+      animation: fadeUp 0.8s 0.45s both;
     }
 
     .hero-actions {
@@ -214,364 +245,401 @@
       gap: 14px;
       justify-content: center;
       flex-wrap: wrap;
-      margin-bottom: 72px;
-      animation: fadeUp 0.8s 0.5s both;
+      animation: fadeUp 0.8s 0.6s both;
     }
 
-    .hero-micro-stats {
-      display: flex;
-      gap: 40px;
-      justify-content: center;
-      flex-wrap: wrap;
-      animation: fadeUp 0.8s 0.65s both;
-    }
-
-    .micro-stat { text-align: center; }
-
-    .micro-stat-val {
-      font-family: var(--font-d);
-      font-size: 2.4rem;
-      line-height: 1;
-    }
-
-    .micro-stat-label {
-      font-size: 0.68rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .micro-sep { color: var(--border); align-self: center; font-size: 1.5rem; }
-
-    .scroll-cue {
+    /* Animated car strip */
+    .hero-car-strip {
       position: absolute;
-      bottom: 28px; left: 50%;
-      transform: translateX(-50%);
+      bottom: 60px;
+      left: 0; right: 0;
+      height: 56px;
+      z-index: 2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .hero-car-strip::before,
+    .hero-car-strip::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 0; right: 0;
+      height: 1px;
+    }
+
+    .hero-car-strip::before {
+      top: 32px;
+      background: linear-gradient(90deg, transparent 0%, var(--blue-line) 20%, var(--blue-line) 80%, transparent 100%);
+    }
+
+    .car-svg {
+      position: absolute;
+      bottom: 14px;
+      animation: car-drive 9s linear infinite;
+      opacity: 0.75;
+    }
+
+    .car-glow {
+      position: absolute;
+      bottom: 10px;
+      width: 140px; height: 20px;
+      background: radial-gradient(ellipse, rgba(79,195,247,0.25) 0%, transparent 70%);
+      animation: car-drive 9s linear infinite;
+      animation-delay: -0.05s;
+      filter: blur(4px);
+    }
+
+    /* ── Stats strip ────────────────────────────────────────────────────── */
+    .stats-strip {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 40px;
+    }
+
+    .stats-inner {
+      max-width: 900px;
+      margin: 0 auto;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 6px;
-      color: var(--muted);
-      font-size: 0.65rem;
+      justify-content: center;
+      gap: 0;
+    }
+
+    .stat-item {
+      flex: 1;
+      text-align: center;
+      padding: 0 24px;
+    }
+
+    .stat-item + .stat-item {
+      border-left: 1px solid var(--border);
+    }
+
+    .stat-val {
+      font-family: var(--font-h);
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1;
+      margin-bottom: 5px;
+    }
+
+    .stat-val.blue { color: var(--blue); }
+
+    .stat-key {
+      font-size: 0.68rem;
+      font-weight: 600;
       letter-spacing: 0.2em;
       text-transform: uppercase;
-      animation: fadeUp 1s 1.2s both;
+      color: var(--muted);
     }
 
-    .scroll-line {
-      width: 1px; height: 36px;
-      background: linear-gradient(to bottom, var(--muted), transparent);
-      animation: scroll-drop 2s ease-in-out infinite;
+    .live-dot {
+      display: inline-block;
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: #4ade80;
+      margin-right: 6px;
+      vertical-align: middle;
+      animation: blink 2s ease-in-out infinite;
     }
 
-    /* ── Section shells ─────────────────────────────────────────────────────── */
+    /* ── Section shared ─────────────────────────────────────────────────── */
     .section {
       max-width: 1200px;
       margin: 0 auto;
       padding: 100px 40px;
     }
 
-    .section-header {
+    .section-head {
       text-align: center;
       margin-bottom: 64px;
     }
 
-    .section-tag {
-      display: inline-block;
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.22em;
+    .section-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.3em;
       text-transform: uppercase;
-      color: var(--red1);
-      margin-bottom: 12px;
+      color: var(--blue);
+      margin-bottom: 14px;
+      display: block;
     }
 
     .section-title {
-      font-family: var(--font-d);
-      font-size: clamp(2.4rem, 5vw, 4rem);
-      line-height: 1.05;
+      font-family: var(--font-h);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #fff;
       margin-bottom: 14px;
     }
 
-    .section-sub {
-      font-size: 0.95rem;
+    .section-desc {
+      font-size: 1rem;
       color: var(--muted);
-      max-width: 460px;
+      max-width: 480px;
       margin: 0 auto;
+      font-weight: 400;
     }
 
-    /* ── Dividers ───────────────────────────────────────────────────────────── */
-    .line-divider {
-      max-width: 1200px;
-      margin: 0 auto;
+    .divider {
       height: 1px;
       background: linear-gradient(90deg, transparent, var(--border) 30%, var(--border) 70%, transparent);
+      max-width: 1200px;
+      margin: 0 auto;
     }
 
-    /* ── How It Works ───────────────────────────────────────────────────────── */
-    .steps-bg {
-      background: linear-gradient(180deg, transparent, rgba(194,21,21,0.035) 50%, transparent);
-    }
+    /* ── How it works ───────────────────────────────────────────────────── */
+    .steps-section { background: var(--bg2); }
 
     .steps-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 0;
-      position: relative;
+      gap: 2px;
     }
 
-    .steps-grid::before {
-      content: '';
-      position: absolute;
-      top: 44px;
-      left: calc(50% / 3 + 22px);
-      right: calc(50% / 3 + 22px);
-      height: 1px;
-      background: linear-gradient(90deg, var(--red1), rgba(255,255,255,0.12), var(--red1));
-    }
-
-    .step {
+    .step-card {
+      background: var(--bg3);
+      padding: 48px 36px;
       text-align: center;
-      padding: 0 32px 40px;
-      --d: 0s;
+      position: relative;
+      transition: background 0.3s;
     }
 
-    .step:nth-child(2) { --d: 0.15s; }
-    .step:nth-child(3) { --d: 0.3s; }
+    .step-card:first-child  { border-radius: 8px 0 0 8px; }
+    .step-card:last-child   { border-radius: 0 8px 8px 0; }
+
+    .step-card:hover { background: rgba(79,195,247,0.04); }
 
     .step-num {
-      width: 88px; height: 88px;
-      border-radius: 50%;
-      background: radial-gradient(ellipse at top right, var(--red1), var(--red2));
-      display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 28px;
-      font-size: 2rem;
-      box-shadow: 0 0 28px rgba(194,21,21,0.45);
-      animation: float-anim 4s ease-in-out infinite;
-      animation-delay: var(--d);
+      font-family: var(--font-h);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      color: var(--blue);
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .step-icon {
+      font-size: 2.6rem;
+      margin-bottom: 20px;
+      display: block;
+      filter: drop-shadow(0 0 10px rgba(79,195,247,0.3));
     }
 
     .step-title {
-      font-family: var(--font-d);
-      font-size: 2rem;
+      font-family: var(--font-h);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #fff;
       margin-bottom: 12px;
     }
 
     .step-desc {
-      font-size: 0.88rem;
+      font-size: 0.92rem;
       color: var(--muted);
-      line-height: 1.75;
+      line-height: 1.7;
+      font-weight: 400;
     }
 
-    /* ── Features ───────────────────────────────────────────────────────────── */
+    /* ── Features ───────────────────────────────────────────────────────── */
     .features-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
+      gap: 16px;
     }
 
     .feat {
-      background: var(--card-bg);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 32px 26px;
+      border-radius: 6px;
+      padding: 32px 28px;
       position: relative;
       overflow: hidden;
-      transition: border-color 0.3s, background 0.3s, box-shadow 0.3s, transform 0.3s var(--ease);
+      transition: border-color 0.3s, background 0.3s, transform 0.3s var(--ease);
     }
 
     .feat::before {
       content: '';
       position: absolute;
-      top: 0; left: 0; right: 0; height: 1px;
-      background: linear-gradient(90deg, transparent, var(--red1), transparent);
-      opacity: 0;
-      transition: opacity 0.3s;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: var(--blue);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s var(--ease-out);
     }
 
     .feat:hover {
-      border-color: rgba(194,21,21,0.3);
-      background: rgba(194,21,21,0.055);
-      box-shadow: 0 12px 48px rgba(194,21,21,0.1);
-      transform: translateY(-4px);
+      border-color: var(--blue-line);
+      background: var(--blue-dim);
+      transform: translateY(-3px);
     }
 
-    .feat:hover::before { opacity: 1; }
+    .feat:hover::before { transform: scaleX(1); }
 
-    .feat-icon { font-size: 2.2rem; margin-bottom: 14px; display: block; }
+    .feat-icon {
+      font-size: 2rem;
+      margin-bottom: 16px;
+      display: block;
+    }
 
     .feat-title {
-      font-family: var(--font-d);
-      font-size: 1.8rem;
-      margin-bottom: 8px;
+      font-family: var(--font-h);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #fff;
+      margin-bottom: 10px;
     }
 
-    .feat-desc { font-size: 0.875rem; color: var(--muted); line-height: 1.7; }
-
-    .feat-pill {
-      position: absolute; top: 14px; right: 14px;
-      font-size: 0.6rem; font-weight: 700;
-      letter-spacing: 0.1em; text-transform: uppercase;
-      padding: 3px 9px; border-radius: 100px;
-    }
-
-    .pill-live { background: rgba(213,255,149,0.1); color: var(--green); border: 1px solid rgba(213,255,149,0.2); }
-    .pill-sol  { background: rgba(153,69,255,0.12); color: #c084fc;     border: 1px solid rgba(153,69,255,0.25); }
-    .pill-sync { background: rgba(56,189,248,0.1);  color: #38bdf8;     border: 1px solid rgba(56,189,248,0.2); }
-
-    /* ── Stats bar ──────────────────────────────────────────────────────────── */
-    .stats-wrap { padding: 0 40px 100px; }
-
-    .stats-bar {
-      background: radial-gradient(ellipse at top center, rgba(194,21,21,0.12), rgba(70,18,59,0.06) 60%, transparent);
-      border: 1px solid rgba(194,21,21,0.2);
-      border-radius: 18px;
-      padding: 52px 40px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 32px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .stats-bar::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 10%; right: 10%; height: 1px;
-      background: linear-gradient(90deg, transparent, var(--red1) 40%, var(--red1) 60%, transparent);
-    }
-
-    .stat-num {
-      font-family: var(--font-d);
-      font-size: 3.8rem;
-      line-height: 1;
-      margin-bottom: 8px;
-      background: linear-gradient(180deg, #fff, rgba(255,255,255,0.45));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .stat-num.g { background: linear-gradient(180deg, var(--green), rgba(213,255,149,0.4)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-    .stat-num.y { background: linear-gradient(180deg, var(--gold),  rgba(232,200,74,0.4));  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-
-    .stat-lbl {
-      font-size: 0.72rem; font-weight: 700;
-      letter-spacing: 0.12em; text-transform: uppercase;
+    .feat-desc {
+      font-size: 0.9rem;
       color: var(--muted);
+      line-height: 1.7;
+      font-weight: 400;
     }
 
-    /* ── CTA ────────────────────────────────────────────────────────────────── */
-    .cta-wrap { padding: 0 40px 100px; }
+    .feat-tag {
+      position: absolute;
+      top: 16px; right: 16px;
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 2px;
+    }
+
+    .tag-live  { background: rgba(74,222,128,0.1); color: #4ade80;    border: 1px solid rgba(74,222,128,0.2); }
+    .tag-sol   { background: rgba(79,195,247,0.1); color: var(--blue); border: 1px solid var(--blue-line); }
+    .tag-sync  { background: rgba(168,85,247,0.1); color: #c084fc;    border: 1px solid rgba(168,85,247,0.2); }
+
+    /* ── CTA ────────────────────────────────────────────────────────────── */
+    .cta-section { background: var(--bg2); }
 
     .cta-box {
-      max-width: 740px;
+      max-width: 760px;
       margin: 0 auto;
-      background: radial-gradient(ellipse at center top, rgba(194,21,21,0.12), transparent 70%);
-      border: 1px solid rgba(194,21,21,0.18);
-      border-radius: 24px;
-      padding: 80px 40px;
       text-align: center;
-      position: relative;
-      overflow: hidden;
+      padding: 0 24px;
     }
 
-    .cta-box::after {
-      content: '';
-      position: absolute;
-      bottom: -50px; left: 50%;
-      transform: translateX(-50%);
-      width: 320px; height: 100px;
-      background: var(--red1);
-      filter: blur(70px);
-      opacity: 0.15;
-      pointer-events: none;
+    .cta-title {
+      font-family: var(--font-h);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: #fff;
+      margin-bottom: 16px;
     }
 
-    .cta-title { font-family: var(--font-d); font-size: clamp(2.5rem, 5vw, 4.5rem); margin-bottom: 16px; }
-    .cta-sub   { font-size: 0.95rem; color: var(--muted); margin-bottom: 36px; max-width: 420px; margin-left: auto; margin-right: auto; }
-    .cta-acts  { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .cta-title span { color: var(--blue); }
 
-    /* ── Footer ─────────────────────────────────────────────────────────────── */
+    .cta-desc {
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 36px;
+      max-width: 460px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .cta-acts { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+    /* ── Footer ─────────────────────────────────────────────────────────── */
     footer {
       border-top: 1px solid var(--border);
-      padding: 44px 48px 28px;
+      padding: 40px 52px 32px;
     }
 
-    .footer-row {
+    .footer-inner {
       max-width: 1200px;
       margin: 0 auto;
+    }
+
+    .footer-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 20px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
     }
 
-    .footer-logo { font-family: var(--font-d); font-size: 1.9rem; letter-spacing: 2px; }
-
-    .footer-links {
-      display: flex; gap: 24px; list-style: none;
+    .footer-logo {
+      font-family: var(--font-h);
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      color: #fff;
     }
 
-    .footer-links a {
-      font-size: 0.85rem; color: var(--muted);
+    .footer-logo span { color: var(--blue); }
+
+    .footer-nav {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .footer-nav a {
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
       transition: color 0.2s;
     }
 
-    .footer-links a:hover { color: #fff; }
+    .footer-nav a:hover { color: #fff; }
 
-    .footer-socials { display: flex; gap: 10px; }
+    .footer-socials { display: flex; gap: 8px; }
 
     .soc {
-      width: 36px; height: 36px;
-      border-radius: 8px;
+      width: 34px; height: 34px;
+      border-radius: 4px;
       border: 1px solid var(--border);
       display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 700;
       color: var(--muted);
-      font-size: 0.85rem; font-weight: 700;
       transition: border-color 0.2s, color 0.2s, background 0.2s;
     }
 
-    .soc:hover { border-color: rgba(255,255,255,0.28); color: #fff; background: rgba(255,255,255,0.05); }
+    .soc:hover { border-color: var(--blue-line); color: var(--blue); background: var(--blue-dim); }
+
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
 
     .footer-copy {
-      max-width: 1200px;
-      margin: 28px auto 0;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
       font-size: 0.75rem;
-      color: var(--muted);
-      text-align: center;
+      color: rgba(255,255,255,0.25);
+      letter-spacing: 0.04em;
     }
 
-    /* ── Toast ──────────────────────────────────────────────────────────────── */
-    #toast {
-      position: fixed;
-      bottom: 32px; left: 50%;
-      transform: translateX(-50%) translateY(80px);
-      background: rgba(14,11,26,0.96);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 13px 24px;
-      font-size: 0.875rem; font-weight: 600;
-      z-index: 9999;
-      backdrop-filter: blur(14px);
-      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
-      max-width: 340px; text-align: center;
-      pointer-events: none;
+    .footer-token {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.25);
+      letter-spacing: 0.08em;
     }
 
-    #toast.show     { transform: translateX(-50%) translateY(0); }
-    #toast.error    { border-color: rgba(194,21,21,0.5); color: #f87171; }
-    #toast.success  { border-color: rgba(213,255,149,0.3); color: var(--green); }
+    .footer-token span { color: var(--blue); }
 
-    /* ── Modal ──────────────────────────────────────────────────────────────── */
+    /* ── Modals ─────────────────────────────────────────────────────────── */
     .overlay {
       position: fixed; inset: 0;
-      background: rgba(0,0,0,0.75);
-      z-index: 200;
+      background: rgba(0,0,0,0.8);
+      z-index: 500;
       display: flex; align-items: center; justify-content: center;
       padding: 20px;
       opacity: 0; pointer-events: none;
@@ -583,294 +651,330 @@
     .modal {
       background: var(--bg2);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 44px 36px;
-      max-width: 420px; width: 100%;
+      border-radius: 8px;
+      padding: 48px 36px;
+      max-width: 400px; width: 100%;
       text-align: center;
     }
 
-    .modal-icon { font-size: 3rem; margin-bottom: 14px; }
-    .modal-title { font-family: var(--font-d); font-size: 2.2rem; margin-bottom: 8px; }
-    .modal-desc  { font-size: 0.9rem; color: var(--muted); margin-bottom: 28px; }
+    .modal-icon  { font-size: 2.5rem; margin-bottom: 16px; }
+    .modal-title {
+      font-family: var(--font-h);
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .modal-desc  { font-size: 0.88rem; color: var(--muted); margin-bottom: 28px; line-height: 1.65; }
     .modal-acts  { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
-    /* ── Guest banner (injected into /game) ─────────────────────────────────── */
-    /* (not used on landing; handled by game page JS) */
-
-    /* ── Reveal animations ──────────────────────────────────────────────────── */
-    [data-reveal] {
-      opacity: 0;
-      transform: translateY(28px);
-      transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+    /* ── Toast ──────────────────────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 32px; left: 50%;
+      transform: translateX(-50%) translateY(70px);
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 24px;
+      font-family: var(--font-b);
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      z-index: 9999;
+      backdrop-filter: blur(16px);
+      transition: transform 0.35s var(--ease-out);
+      pointer-events: none;
+      white-space: nowrap;
     }
 
-    [data-reveal].in { opacity: 1; transform: translateY(0); }
+    #toast.show    { transform: translateX(-50%) translateY(0); }
+    #toast.success { border-color: rgba(74,222,128,0.3); color: #4ade80; }
+    #toast.error   { border-color: rgba(248,113,113,0.3); color: #f87171; }
 
-    [data-reveal][data-delay="1"] { transition-delay: 0.1s; }
-    [data-reveal][data-delay="2"] { transition-delay: 0.2s; }
-    [data-reveal][data-delay="3"] { transition-delay: 0.3s; }
-    [data-reveal][data-delay="4"] { transition-delay: 0.4s; }
-    [data-reveal][data-delay="5"] { transition-delay: 0.5s; }
+    /* ── Reveal ─────────────────────────────────────────────────────────── */
+    [data-reveal] {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+    }
 
-    /* ── Keyframes ──────────────────────────────────────────────────────────── */
+    [data-reveal].in { opacity: 1; transform: none; }
+
+    [data-reveal][data-d="1"] { transition-delay: 0.08s; }
+    [data-reveal][data-d="2"] { transition-delay: 0.16s; }
+    [data-reveal][data-d="3"] { transition-delay: 0.24s; }
+    [data-reveal][data-d="4"] { transition-delay: 0.32s; }
+    [data-reveal][data-d="5"] { transition-delay: 0.4s;  }
+    [data-reveal][data-d="6"] { transition-delay: 0.48s; }
+
+    /* ── Keyframes ──────────────────────────────────────────────────────── */
     @keyframes fadeDown {
-      from { opacity: 0; transform: translateY(-14px); }
-      to   { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: none; }
     }
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(22px); }
-      to   { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: none; }
     }
 
-    @keyframes pulse-anim {
-      0%,100% { opacity: 1; transform: scale(1); }
-      50%      { opacity: 0.4; transform: scale(0.75); }
+    @keyframes blink {
+      0%,100% { opacity: 1; }
+      50%      { opacity: 0.3; }
     }
 
-    @keyframes float-anim {
-      0%,100% { transform: translateY(0); }
-      50%      { transform: translateY(-10px); }
+    @keyframes car-drive {
+      0%   { transform: translateX(-160px); }
+      100% { transform: translateX(100vw); }
     }
 
-    @keyframes scroll-drop {
-      0%   { transform: scaleY(0) translateY(0); transform-origin: top; opacity: 1; }
-      50%  { transform: scaleY(1) translateY(0); transform-origin: top; opacity: 1; }
-      100% { transform: scaleY(1) translateY(0); transform-origin: bottom; opacity: 0; }
-    }
-
-    /* ── Responsive ─────────────────────────────────────────────────────────── */
+    /* ── Responsive ─────────────────────────────────────────────────────── */
     @media (max-width: 1024px) {
       .features-grid { grid-template-columns: repeat(2, 1fr); }
-      .stats-bar     { grid-template-columns: repeat(2, 1fr); }
     }
 
     @media (max-width: 768px) {
-      .nav { padding: 0 20px; }
-      .section { padding: 70px 20px; }
-      .steps-grid { grid-template-columns: 1fr; }
-      .steps-grid::before { display: none; }
-      .step { padding-bottom: 28px; }
-      .stats-wrap, .cta-wrap { padding-left: 20px; padding-right: 20px; }
-      footer { padding: 36px 20px 24px; }
-      .footer-row { flex-direction: column; text-align: center; }
-      .footer-links { flex-wrap: wrap; justify-content: center; }
+      nav { padding: 0 20px; }
+      .nav-logo { font-size: 1.2rem; }
+      .section  { padding: 70px 20px; }
+      .stats-inner { flex-wrap: wrap; gap: 0; }
+      .stat-item { flex: 0 0 50%; padding: 16px; }
+      .stat-item:nth-child(3) { border-left: none; }
+      .steps-grid { grid-template-columns: 1fr; gap: 2px; }
+      .step-card:first-child { border-radius: 8px 8px 0 0; }
+      .step-card:last-child  { border-radius: 0 0 8px 8px; }
+      footer { padding: 32px 20px 24px; }
+      .footer-top { flex-direction: column; align-items: flex-start; }
+      .footer-bottom { flex-direction: column; align-items: flex-start; }
     }
 
     @media (max-width: 640px) {
       .features-grid { grid-template-columns: 1fr; }
-      .stats-bar     { grid-template-columns: repeat(2, 1fr); padding: 36px 24px; }
-      .cta-box       { padding: 52px 24px; }
-    }
-
-    @media (max-width: 380px) {
-      .stats-bar { grid-template-columns: 1fr; }
+      .stats-strip { padding: 20px; }
+      .stat-item { flex: 0 0 100%; }
+      .stat-item + .stat-item { border-left: none; border-top: 1px solid var(--border); }
     }
   </style>
 </head>
 <body>
 
-<!-- ── Nav ──────────────────────────────────────────────────────────────────── -->
-<nav class="nav" id="nav">
-  <div class="nav-logo">BrimoZ</div>
+<!-- ── Nav ──────────────────────────────────────────────────────────────── -->
+<nav id="nav">
+  <div class="nav-logo">HAVEN<span>.</span></div>
   <div class="nav-right">
-    <button class="btn btn-ghost"   onclick="playGuest()">🎮 Play Free</button>
-    <button class="btn btn-solana"  onclick="connectWallet()" id="nav-wallet-btn">◈ Connect Wallet</button>
+    <button class="btn btn-dark"         onclick="playGuest()">Play Free</button>
+    <button class="btn btn-blue" id="nav-wallet-btn" onclick="connectWallet()">Connect Wallet</button>
   </div>
 </nav>
 
-<!-- ── Hero ─────────────────────────────────────────────────────────────────── -->
+<!-- ── Hero ─────────────────────────────────────────────────────────────── -->
 <section class="hero">
   <canvas id="hero-canvas"></canvas>
+
   <div class="hero-content">
-    <span class="hero-badge">
-      <span class="pulse-dot"></span>
-      Open World · Multiplayer · Solana Network
-    </span>
-    <h1 class="hero-title">BrimoZ</h1>
-    <p class="hero-tagline">Drive &nbsp;·&nbsp; Explore &nbsp;·&nbsp; Earn</p>
-    <div class="hero-actions">
-      <button class="btn btn-ghost btn-lg"  onclick="playGuest()">🎮 Play as Guest</button>
-      <button class="btn btn-solana btn-lg" onclick="connectWallet()" id="hero-wallet-btn">◈ Connect Wallet</button>
+    <div class="hero-eyebrow">
+      <span class="eyebrow-line"></span>
+      Open World Multiplayer
+      <span class="eyebrow-line"></span>
     </div>
-    <div class="hero-micro-stats">
-      <div class="micro-stat">
-        <div class="micro-stat-val" id="ms-players">—</div>
-        <div class="micro-stat-label"><span class="pulse-dot" style="margin-right:5px;display:inline-block"></span>Online Now</div>
-      </div>
-      <div class="micro-sep">·</div>
-      <div class="micro-stat">
-        <div class="micro-stat-val" id="ms-ach">38</div>
-        <div class="micro-stat-label">Achievements</div>
-      </div>
-      <div class="micro-sep">·</div>
-      <div class="micro-stat">
-        <div class="micro-stat-val" id="ms-tok">BMZ</div>
-        <div class="micro-stat-label">Token Rewards</div>
-      </div>
+    <h1 class="hero-title">HAVEN</h1>
+    <p class="hero-sub">Your world. No limits.</p>
+    <p class="hero-tagline">DRIVE &nbsp;·&nbsp; EXPLORE &nbsp;·&nbsp; EARN</p>
+    <div class="hero-actions">
+      <button class="btn btn-dark btn-lg"  onclick="playGuest()">Play as Guest</button>
+      <button class="btn btn-blue btn-lg" id="hero-wallet-btn" onclick="connectWallet()">Connect Wallet</button>
     </div>
   </div>
-  <div class="scroll-cue">
-    <span>Explore</span>
-    <div class="scroll-line"></div>
+
+  <!-- Animated car driving across bottom -->
+  <div class="hero-car-strip">
+    <div class="car-glow"></div>
+    <svg class="car-svg" width="120" height="38" viewBox="0 0 120 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Body -->
+      <rect x="6" y="18" width="108" height="14" rx="3" fill="#1a2030"/>
+      <!-- Cabin -->
+      <path d="M28 18 L40 8 L82 8 L92 18Z" fill="#1e2840"/>
+      <!-- Cabin glass -->
+      <path d="M32 17 L43 10 L79 10 L88 17Z" fill="rgba(79,195,247,0.15)" stroke="rgba(79,195,247,0.4)" stroke-width="0.5"/>
+      <!-- Headlight glow -->
+      <ellipse cx="110" cy="23" rx="6" ry="4" fill="rgba(79,195,247,0.5)"/>
+      <rect x="108" y="21" width="10" height="4" rx="2" fill="#4fc3f7"/>
+      <!-- Tail light -->
+      <rect x="4" y="21" width="6" height="4" rx="2" fill="rgba(255,80,80,0.7)"/>
+      <!-- Wheels -->
+      <circle cx="28" cy="32" r="6" fill="#111" stroke="#333" stroke-width="1.5"/>
+      <circle cx="28" cy="32" r="2.5" fill="#2a2a2a"/>
+      <circle cx="88" cy="32" r="6" fill="#111" stroke="#333" stroke-width="1.5"/>
+      <circle cx="88" cy="32" r="2.5" fill="#2a2a2a"/>
+      <!-- Blue accent stripe -->
+      <rect x="6" y="24" width="106" height="2" rx="1" fill="rgba(79,195,247,0.25)"/>
+    </svg>
   </div>
 </section>
 
-<!-- ── How it works ──────────────────────────────────────────────────────────── -->
-<div class="steps-bg">
+<!-- ── Stats strip ───────────────────────────────────────────────────────── -->
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat-item">
+      <div class="stat-val blue" id="s-online">—</div>
+      <div class="stat-key"><span class="live-dot"></span>Players Online</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val" id="s-ach" data-to="0">0</div>
+      <div class="stat-key">Achievements Unlocked</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val" id="s-tok" data-to="0">0</div>
+      <div class="stat-key">Token Rewards Earned</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val blue">38</div>
+      <div class="stat-key">Achievements Available</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── How It Works ──────────────────────────────────────────────────────── -->
+<div class="steps-section">
   <div class="section">
-    <div class="section-header">
-      <span class="section-tag" data-reveal>How It Works</span>
-      <h2 class="section-title" data-reveal data-delay="1">Three Steps to the World</h2>
-      <p class="section-sub" data-reveal data-delay="2">No downloads. No signup. In your browser in seconds.</p>
+    <div class="section-head">
+      <span class="section-label" data-reveal>How It Works</span>
+      <h2 class="section-title" data-reveal data-d="1">Three steps to the world</h2>
+      <p class="section-desc"  data-reveal data-d="2">No downloads. No account required. In your browser in under 10 seconds.</p>
     </div>
     <div class="steps-grid">
-      <div class="step" data-reveal>
-        <div class="step-num">🚗</div>
-        <h3 class="step-title">Explore the World</h3>
-        <p class="step-desc">Roam a handcrafted open world in your car. Find hidden areas, trigger dynamic events, and discover secrets scattered across the map.</p>
+      <div class="step-card" data-reveal>
+        <span class="step-num">01</span>
+        <span class="step-icon">🚗</span>
+        <h3 class="step-title">Enter the World</h3>
+        <p class="step-desc">Pick guest or wallet, load into the open world, and start driving immediately. No tutorial, no loading screen — just you and the road.</p>
       </div>
-      <div class="step" data-reveal data-delay="2">
-        <div class="step-num" style="animation-delay:0.2s">🏆</div>
-        <h3 class="step-title">Complete Achievements</h3>
-        <p class="step-desc">Unlock 38+ achievements — race circuits, blow up explosive crates, survive the tornado, leave whisper messages and more.</p>
+      <div class="step-card" data-reveal data-d="2">
+        <span class="step-num">02</span>
+        <span class="step-icon">🏆</span>
+        <h3 class="step-title">Complete Challenges</h3>
+        <p class="step-desc">38+ achievements ranging from casual exploration to secret-hunting and competitive racing. Every corner hides something to find.</p>
       </div>
-      <div class="step" data-reveal data-delay="4">
-        <div class="step-num" style="animation-delay:0.4s">💎</div>
+      <div class="step-card" data-reveal data-d="4">
+        <span class="step-num">03</span>
+        <span class="step-icon">💎</span>
         <h3 class="step-title">Earn Real Rewards</h3>
-        <p class="step-desc">Connect your Phantom wallet and every achievement pays out BMZ tokens directly to you — real on-chain rewards for playing.</p>
+        <p class="step-desc">Connect Phantom wallet and every completed achievement pays BMZ tokens to your address. On-chain rewards for real in-game actions.</p>
       </div>
     </div>
   </div>
 </div>
 
-<div class="line-divider"></div>
+<div class="divider"></div>
 
-<!-- ── Features ──────────────────────────────────────────────────────────────── -->
+<!-- ── Features ─────────────────────────────────────────────────────────── -->
 <div class="section" id="features">
-  <div class="section-header">
-    <span class="section-tag" data-reveal>Features</span>
-    <h2 class="section-title" data-reveal data-delay="1">A Living Game World</h2>
-    <p class="section-sub" data-reveal data-delay="2">Built with Three.js WebGPU + Rapier physics. Every collision is real.</p>
+  <div class="section-head">
+    <span class="section-label" data-reveal>Features</span>
+    <h2 class="section-title" data-reveal data-d="1">Built different</h2>
+    <p class="section-desc"  data-reveal data-d="2">Three.js WebGPU renderer + Rapier3D physics. Every collision is real. Every frame counts.</p>
   </div>
   <div class="features-grid">
-
     <div class="feat" data-reveal>
-      <span class="feat-pill pill-live">Live</span>
+      <span class="feat-tag tag-live">Live</span>
       <span class="feat-icon">🌍</span>
       <h3 class="feat-title">Multiplayer World</h3>
-      <p class="feat-desc">See other players driving in real-time. Cars have full Rapier3D physics collision — ram, push, and race each other live.</p>
+      <p class="feat-desc">Real-time car positions synced at 20Hz. Physics-based collision — ram into other players and feel the impact via Rapier3D rigid bodies.</p>
     </div>
-
-    <div class="feat" data-reveal data-delay="1">
+    <div class="feat" data-reveal data-d="1">
       <span class="feat-icon">🏆</span>
-      <h3 class="feat-title">38+ Achievements</h3>
-      <p class="feat-desc">A deep system with hints, progress bars, and exclusive rewards. Ranging from simple drives to hunting down hidden secrets.</p>
+      <h3 class="feat-title">Achievement System</h3>
+      <p class="feat-desc">38+ tiered achievements with progress tracking, unlock hints, and an animated completion panel. Each one is a challenge worth hunting.</p>
     </div>
-
-    <div class="feat" data-reveal data-delay="2">
-      <span class="feat-pill pill-sol">Solana</span>
+    <div class="feat" data-reveal data-d="2">
+      <span class="feat-tag tag-sol">Solana</span>
       <span class="feat-icon">💰</span>
-      <h3 class="feat-title">Token Rewards</h3>
-      <p class="feat-desc">Connect Phantom wallet and each achievement completion pays BMZ tokens to your address. Real crypto for real gameplay.</p>
+      <h3 class="feat-title">Token Economy</h3>
+      <p class="feat-desc">Phantom wallet integration — achievements pay BMZ tokens directly to your wallet. Real on-chain value tied to real gameplay milestones.</p>
     </div>
-
-    <div class="feat" data-reveal data-delay="1">
+    <div class="feat" data-reveal data-d="1">
       <span class="feat-icon">🏁</span>
       <h3 class="feat-title">Race Circuit</h3>
-      <p class="feat-desc">A full racing circuit with lap timing, personal bests, and checkpoint validation. Compete for the fastest time in the world.</p>
+      <p class="feat-desc">A full lap-timed circuit with checkpoint validation, personal best tracking, and competitive leaderboards. Built to be fast.</p>
     </div>
-
-    <div class="feat" data-reveal data-delay="2">
+    <div class="feat" data-reveal data-d="2">
       <span class="feat-icon">🔮</span>
       <h3 class="feat-title">Hidden Secrets</h3>
-      <p class="feat-desc">Konami code, whisper flame messages, secret zones, Easter eggs and more — the world rewards curious explorers.</p>
+      <p class="feat-desc">Konami code unlockables, whisper flame messages you leave in the world for others to find, secret zones, and Easter eggs throughout.</p>
     </div>
-
-    <div class="feat" data-reveal data-delay="3">
-      <span class="feat-pill pill-sync">Synced</span>
+    <div class="feat" data-reveal data-d="3">
+      <span class="feat-tag tag-sync">Synced</span>
       <span class="feat-icon">🌪️</span>
       <h3 class="feat-title">Dynamic Events</h3>
-      <p class="feat-desc">Explosive crates, a destructive tornado, day/night cycle, weather — the world changes live and every player sees it together.</p>
-    </div>
-
-  </div>
-</div>
-
-<!-- ── Stats bar ──────────────────────────────────────────────────────────────── -->
-<div class="stats-wrap">
-  <div class="stats-bar">
-    <div data-reveal>
-      <div class="stat-num" id="sb-online" data-to="0">0</div>
-      <div class="stat-lbl"><span class="pulse-dot" style="display:inline-block;margin-right:5px"></span>Players Online</div>
-    </div>
-    <div data-reveal data-delay="1">
-      <div class="stat-num g" id="sb-ach" data-to="12483">0</div>
-      <div class="stat-lbl">Achievements Unlocked</div>
-    </div>
-    <div data-reveal data-delay="2">
-      <div class="stat-num y" id="sb-tok" data-to="89234">0</div>
-      <div class="stat-lbl">BMZ Tokens Earned</div>
-    </div>
-    <div data-reveal data-delay="3">
-      <div class="stat-num" id="sb-worlds" data-to="38">0</div>
-      <div class="stat-lbl">Achievements Available</div>
+      <p class="feat-desc">Explosive crates, a destructive tornado, real-time day/night cycle — world events sync across all players simultaneously.</p>
     </div>
   </div>
 </div>
 
-<!-- ── CTA ────────────────────────────────────────────────────────────────────── -->
-<div class="cta-wrap">
-  <div class="cta-box" data-reveal>
-    <h2 class="cta-title">Ready to Enter?</h2>
-    <p class="cta-sub">Jump in right now — no download, no account required. Connect a Phantom wallet to unlock achievements and earn BMZ tokens.</p>
-    <div class="cta-acts">
-      <button class="btn btn-ghost btn-lg"  onclick="playGuest()">🎮 Play as Guest</button>
-      <button class="btn btn-solana btn-lg" onclick="connectWallet()">◈ Connect Wallet</button>
+<div class="divider"></div>
+
+<!-- ── CTA ───────────────────────────────────────────────────────────────── -->
+<div class="cta-section">
+  <div class="section">
+    <div class="cta-box" data-reveal>
+      <h2 class="cta-title">Ready to enter <span>HAVEN</span>?</h2>
+      <p class="cta-desc">Jump in now — no download, no account. Connect a Phantom wallet to unlock the full experience and start earning.</p>
+      <div class="cta-acts">
+        <button class="btn btn-dark btn-lg"  onclick="playGuest()">Play as Guest</button>
+        <button class="btn btn-blue btn-lg"  onclick="connectWallet()">Connect Wallet</button>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- ── Footer ─────────────────────────────────────────────────────────────────── -->
+<!-- ── Footer ────────────────────────────────────────────────────────────── -->
 <footer>
-  <div class="footer-row">
-    <div class="footer-logo">BrimoZ</div>
-    <ul class="footer-links">
-      <li><a href="#features">Features</a></li>
-      <li><a href="/game">Play Game</a></li>
-      <li><a href="https://github.com/BrimoZ/folio-2025" target="_blank">GitHub</a></li>
-    </ul>
-    <div class="footer-socials">
-      <a href="#" class="soc" title="Twitter/X">𝕏</a>
-      <a href="#" class="soc" title="Discord">D</a>
-      <a href="https://github.com/BrimoZ/folio-2025" class="soc" target="_blank" title="GitHub">G</a>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-logo">HAVEN<span>.</span></div>
+      <ul class="footer-nav">
+        <li><a href="#features">Features</a></li>
+        <li><a href="/game">Play</a></li>
+        <li><a href="https://github.com/BrimoZ/folio-2025" target="_blank">GitHub</a></li>
+      </ul>
+      <div class="footer-socials">
+        <a href="#" class="soc" title="Twitter">𝕏</a>
+        <a href="#" class="soc" title="Discord">D</a>
+        <a href="https://github.com/BrimoZ/folio-2025" class="soc" target="_blank" title="GitHub">G</a>
+      </div>
     </div>
-  </div>
-  <div class="footer-copy">
-    © 2025 BrimoZ &nbsp;·&nbsp; Built on Solana &nbsp;·&nbsp; BMZ Token &nbsp;·&nbsp;
-    Three.js WebGPU + Rapier Physics
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 HAVEN. All rights reserved.</div>
+      <div class="footer-token">Built on <span>Solana</span> · BMZ Token · Three.js WebGPU</div>
+    </div>
   </div>
 </footer>
 
-<!-- ── Modals ─────────────────────────────────────────────────────────────────── -->
+<!-- ── Phantom modal ─────────────────────────────────────────────────────── -->
 <div class="overlay" id="phantom-modal">
   <div class="modal">
     <div class="modal-icon">👻</div>
-    <h3 class="modal-title">Install Phantom</h3>
-    <p class="modal-desc">To connect your Solana wallet and earn BMZ token rewards, you need the Phantom browser extension.</p>
+    <h3 class="modal-title">INSTALL PHANTOM</h3>
+    <p class="modal-desc">Connect your Solana wallet to earn BMZ token rewards. You'll need the Phantom browser extension to get started.</p>
     <div class="modal-acts">
-      <button class="btn btn-ghost" onclick="closeModal('phantom-modal')">Maybe Later</button>
-      <a href="https://phantom.app/" target="_blank" class="btn btn-solana" onclick="closeModal('phantom-modal')">Get Phantom →</a>
+      <button class="btn btn-dark" onclick="closeModal('phantom-modal')">Maybe Later</button>
+      <a href="https://phantom.app/" target="_blank" class="btn btn-blue" onclick="closeModal('phantom-modal')">Get Phantom →</a>
     </div>
   </div>
 </div>
 
 <div id="toast"></div>
 
-<!-- ── Scripts ────────────────────────────────────────────────────────────────── -->
+<!-- ── Scripts ───────────────────────────────────────────────────────────── -->
 <script>
-/* ── Utility ──────────────────────────────────────────────────────────────── */
+/* ── Nav scroll ──────────────────────────────────────────────────────────── */
+addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', scrollY > 20)
+}, { passive: true })
 
+/* ── Toast ───────────────────────────────────────────────────────────────── */
 function toast(msg, type = '') {
   const el = document.getElementById('toast')
   el.textContent = msg
@@ -879,78 +983,77 @@ function toast(msg, type = '') {
   el._t = setTimeout(() => el.className = '', 3600)
 }
 
-function closeModal(id) {
-  document.getElementById(id).classList.remove('open')
-}
+/* ── Modal ───────────────────────────────────────────────────────────────── */
+function closeModal(id) { document.getElementById(id).classList.remove('open') }
 
-function easeOut(t) { return 1 - Math.pow(1 - t, 3) }
+document.querySelectorAll('.overlay').forEach(el =>
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open') })
+)
 
-function countUp(el, target, ms = 1600) {
-  if (!el || el._done) return
-  el._done = true
-  const start = performance.now()
-  function frame(now) {
-    const t = Math.min((now - start) / ms, 1)
-    el.textContent = Math.floor(easeOut(t) * target).toLocaleString()
-    if (t < 1) requestAnimationFrame(frame)
-    else el.textContent = target.toLocaleString()
-  }
-  requestAnimationFrame(frame)
-}
-
-/* ── Nav scroll state ─────────────────────────────────────────────────────── */
-addEventListener('scroll', () => {
-  document.getElementById('nav').classList.toggle('scrolled', scrollY > 30)
-}, { passive: true })
-
-/* ── Reveal on scroll ─────────────────────────────────────────────────────── */
-const revealObs = new IntersectionObserver((entries) => {
+/* ── Reveal on scroll ────────────────────────────────────────────────────── */
+const revealObs = new IntersectionObserver(entries => {
   entries.forEach(e => {
     if (!e.isIntersecting) return
     e.target.classList.add('in')
-
-    // Stats bar counter
     const num = e.target.querySelector('[data-to]')
     if (num) countUp(num, parseInt(num.dataset.to, 10))
-
     revealObs.unobserve(e.target)
   })
-}, { threshold: 0.12 })
+}, { threshold: 0.1 })
 
 document.querySelectorAll('[data-reveal]').forEach(el => revealObs.observe(el))
 
-/* ── Live stats from server ───────────────────────────────────────────────── */
+/* ── Count-up ────────────────────────────────────────────────────────────── */
+function easeOut(t) { return 1 - Math.pow(1 - t, 3) }
+
+function countUp(el, target, ms = 1800) {
+  if (!el || el._done || !target) return
+  el._done = true
+  const start = performance.now()
+  function tick(now) {
+    const p = Math.min((now - start) / ms, 1)
+    el.textContent = Math.floor(easeOut(p) * target).toLocaleString()
+    if (p < 1) requestAnimationFrame(tick)
+    else el.textContent = target.toLocaleString()
+  }
+  requestAnimationFrame(tick)
+}
+
+/* ── Live stats ──────────────────────────────────────────────────────────── */
 ;(async function loadStats() {
   try {
     const r = await fetch('/api/stats')
     if (!r.ok) throw 0
     const d = await r.json()
-    const mp = document.getElementById('ms-players')
-    if (mp) mp.textContent = d.playersOnline ?? '—'
 
-    // Override stat bar targets with live data if available
-    const sbO = document.getElementById('sb-online')
-    if (sbO) sbO.dataset.to = d.playersOnline || 0
+    const online = document.getElementById('s-online')
+    if (online) online.textContent = d.playersOnline ?? '—'
+
+    const ach = document.getElementById('s-ach')
+    if (ach) { ach.dataset.to = d.achievementsUnlocked || 0 }
+
+    const tok = document.getElementById('s-tok')
+    if (tok) { tok.dataset.to = d.tokensEarned || 0 }
   } catch {}
 })()
 
-/* ── Hero canvas — starfield + atmosphere ─────────────────────────────────── */
-;(function heroCanvas() {
+/* ── Hero canvas — starfield ─────────────────────────────────────────────── */
+;(function() {
   const cv  = document.getElementById('hero-canvas')
   const ctx = cv.getContext('2d')
-  let W, H, stars = [], mx = -9999, my = -9999
+  let W, H, stars = [], mx = -9999, my = -9999, tick = 0
 
   function resize() {
     W = cv.width  = cv.offsetWidth
     H = cv.height = cv.offsetHeight
-    stars = Array.from({ length: Math.floor(W * H / 4500) }, () => ({
-      x:  Math.random() * W,
-      y:  Math.random() * H,
-      r:  Math.random() * 1.4 + 0.2,
-      dx: (Math.random() - 0.5) * 0.25,
-      dy: (Math.random() - 0.5) * 0.25,
-      a:  Math.random() * 0.7 + 0.15,
-      t:  Math.random() * Math.PI * 2,
+    stars = Array.from({ length: Math.floor(W * H / 3500) }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.2 + 0.2,
+      dx: (Math.random() - 0.5) * 0.18,
+      dy: (Math.random() - 0.5) * 0.18,
+      a: Math.random() * 0.55 + 0.2,
+      t: Math.random() * Math.PI * 2,
     }))
   }
 
@@ -958,49 +1061,33 @@ document.querySelectorAll('[data-reveal]').forEach(el => revealObs.observe(el))
   addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY }, { passive: true })
   resize()
 
-  let tick = 0
   function draw() {
     requestAnimationFrame(draw)
     tick++
     ctx.clearRect(0, 0, W, H)
 
-    // Radial glow — centered + bottom
-    const c1 = ctx.createRadialGradient(W/2, H*0.38, 0, W/2, H*0.38, W*0.55)
-    c1.addColorStop(0, 'rgba(70,18,59,0.22)')
-    c1.addColorStop(1, 'rgba(8,6,15,0)')
-    ctx.fillStyle = c1; ctx.fillRect(0, 0, W, H)
-
-    const c2 = ctx.createRadialGradient(W/2, H, 0, W/2, H, W*0.45)
-    c2.addColorStop(0, 'rgba(194,21,21,0.1)')
-    c2.addColorStop(1, 'rgba(194,21,21,0)')
-    ctx.fillStyle = c2; ctx.fillRect(0, 0, W, H)
-
-    // Slow drifting nebula
-    if (tick % 3 === 0) {
-      const t = tick * 0.0004
-      const nx = W * (0.35 + Math.sin(t * 0.7) * 0.25)
-      const ny = H * (0.45 + Math.cos(t * 0.5) * 0.2)
-      const cn = ctx.createRadialGradient(nx, ny, 0, nx, ny, W * 0.3)
-      cn.addColorStop(0, 'rgba(194,21,21,0.035)')
-      cn.addColorStop(1, 'rgba(194,21,21,0)')
-      ctx.fillStyle = cn; ctx.fillRect(0, 0, W, H)
-    }
+    // Very subtle blue tint at center-top
+    const g = ctx.createRadialGradient(W / 2, H * 0.3, 0, W / 2, H * 0.3, W * 0.5)
+    g.addColorStop(0, 'rgba(79,195,247,0.035)')
+    g.addColorStop(1, 'rgba(79,195,247,0)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, W, H)
 
     // Stars
     for (const s of stars) {
       s.x += s.dx; s.y += s.dy
-      s.t  += 0.018
+      s.t  += 0.016
       if (s.x < 0) s.x = W; if (s.x > W) s.x = 0
       if (s.y < 0) s.y = H; if (s.y > H) s.y = 0
 
-      // Mouse repel
-      const dx = s.x - mx, dy = s.y - my
-      const dist = Math.sqrt(dx*dx + dy*dy)
-      if (dist < 90) { const f = (90 - dist) / 90 * 0.7; s.x += dx/dist*f; s.y += dy/dist*f }
+      // Gentle mouse repel
+      const ddx = s.x - mx, ddy = s.y - my
+      const d = Math.sqrt(ddx * ddx + ddy * ddy)
+      if (d < 80) { const f = (80 - d) / 80 * 0.5; s.x += ddx / d * f; s.y += ddy / d * f }
 
-      const alpha = s.a * (0.65 + 0.35 * Math.sin(s.t))
+      const alpha = s.a * (0.6 + 0.4 * Math.sin(s.t))
       ctx.beginPath()
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2)
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2)
       ctx.fillStyle = `rgba(255,255,255,${alpha})`
       ctx.fill()
     }
@@ -1008,30 +1095,28 @@ document.querySelectorAll('[data-reveal]').forEach(el => revealObs.observe(el))
   draw()
 })()
 
-/* ── Existing session ─────────────────────────────────────────────────────── */
-;(function checkSession() {
+/* ── Session check ───────────────────────────────────────────────────────── */
+;(function() {
   const mode = localStorage.getItem('playerMode')
   const addr = localStorage.getItem('walletAddress')
   if (mode !== 'wallet' || !addr) return
-
-  const short = addr.slice(0,4) + '…' + addr.slice(-4)
+  const short = addr.slice(0, 4) + '…' + addr.slice(-4)
   const nb = document.getElementById('nav-wallet-btn')
   const hb = document.getElementById('hero-wallet-btn')
-  if (nb) nb.textContent = `◈ ${short}`
-  if (hb) { hb.textContent = `▶ Enter as ${short}`; hb.onclick = () => { window.location.href = '/game' } }
+  if (nb) nb.textContent = '◈ ' + short
+  if (hb) { hb.textContent = 'Enter as ' + short; hb.onclick = () => location.href = '/game' }
 })()
 
-/* ── Play as Guest ────────────────────────────────────────────────────────── */
+/* ── Play as Guest ───────────────────────────────────────────────────────── */
 function playGuest() {
   localStorage.setItem('playerMode', 'guest')
   localStorage.removeItem('walletAddress')
-  window.location.href = '/game'
+  location.href = '/game'
 }
 
-/* ── Connect Phantom ──────────────────────────────────────────────────────── */
+/* ── Connect Wallet ──────────────────────────────────────────────────────── */
 async function connectWallet() {
   const phantom = window.phantom?.solana
-
   if (!phantom?.isPhantom) {
     document.getElementById('phantom-modal').classList.add('open')
     return
@@ -1039,46 +1124,35 @@ async function connectWallet() {
 
   const nb = document.getElementById('nav-wallet-btn')
   const hb = document.getElementById('hero-wallet-btn')
-
-  function setBusy(v) {
-    const t = v ? 'Connecting…' : '◈ Connect Wallet'
-    if (nb) nb.textContent = t
-    if (hb) hb.textContent = t
-    if (nb) nb.disabled = v
-    if (hb) hb.disabled = v
+  function busy(v) {
+    const t = v ? 'Connecting…' : 'Connect Wallet'
+    if (nb) { nb.textContent = t; nb.disabled = v }
+    if (hb) { hb.textContent = t; hb.disabled = v }
   }
 
-  setBusy(true)
-
+  busy(true)
   try {
     const resp = await phantom.connect()
     const addr  = resp.publicKey.toString()
-    const short = addr.slice(0,4) + '…' + addr.slice(-4)
+    const short = addr.slice(0, 4) + '…' + addr.slice(-4)
 
     localStorage.setItem('playerMode', 'wallet')
     localStorage.setItem('walletAddress', addr)
 
-    // Register with backend (best-effort, don't block on DB failure)
     fetch('/api/player', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ walletAddress: addr }),
     }).catch(() => {})
 
-    toast(`Wallet connected: ${short}`, 'success')
-    setTimeout(() => { window.location.href = '/game' }, 900)
-
+    toast('Wallet connected: ' + short, 'success')
+    setTimeout(() => location.href = '/game', 900)
   } catch (err) {
-    setBusy(false)
-    if (err.code === 4001) toast('Connection cancelled', '')
-    else toast('Error: ' + (err.message || 'Unknown'), 'error')
+    busy(false)
+    if (err?.code === 4001) toast('Cancelled', '')
+    else toast('Error: ' + (err?.message || 'unknown'), 'error')
   }
 }
-
-/* ── Modal outside-click close ────────────────────────────────────────────── */
-document.querySelectorAll('.overlay').forEach(el => {
-  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open') })
-})
 </script>
 </body>
 </html>
