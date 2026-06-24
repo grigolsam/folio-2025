@@ -1,3 +1,4 @@
+import * as THREE from 'three/webgpu'
 import { io } from 'socket.io-client'
 import { Game } from './Game.js'
 import { RemotePlayer } from './RemotePlayer.js'
@@ -8,51 +9,91 @@ export class Multiplayer
     {
         this.game = Game.getInstance()
         this.socket = null
-        this.remotePlayers = new Map() // socketId -> RemotePlayer
+        this.remotePlayers = new Map()
+        this._applyingRemote = false
 
-        // Rate-limit outgoing updates to 20/s
         this.sendInterval = 1 / 20
         this.lastSendTime = -Infinity
 
         this.connect()
+        this.hookSystems()
 
         this.tickCallback = () => { this.update() }
         this.game.ticker.events.on('tick', this.tickCallback, 11)
     }
 
+    // ── Socket connection & event listeners ───────────────────────────────────
+
     connect()
     {
-        // In dev: use VITE_MULTIPLAYER_URL (e.g. http://localhost:3001)
-        // In production on Railway: same origin serves both frontend and socket
         const url = import.meta.env.VITE_MULTIPLAYER_URL || window.location.origin
-        this.socket = io(url, {
-            transports: ['websocket'],
-        })
+        this.socket = io(url, { transports: ['websocket'] })
 
-        // Server sends the current player list on connect
+        // Player presence
         this.socket.on('init', ({ players }) =>
         {
             for(const [uuid, data] of Object.entries(players))
                 this.addPlayer(uuid, data)
         })
 
-        // A new player joined after us
         this.socket.on('playerJoined', ({ uuid, ...data }) =>
         {
             this.addPlayer(uuid, data)
         })
 
-        // A player moved
         this.socket.on('playerUpdate', ({ uuid, ...data }) =>
         {
             const remote = this.remotePlayers.get(uuid)
             if(remote) remote.applyData(data)
         })
 
-        // A player left
         this.socket.on('playerLeft', ({ uuid }) =>
         {
             this.removePlayer(uuid)
+        })
+
+        // World snapshot (sent by server when this client connects)
+        this.socket.on('worldInit', ({ tornadoRunning, whispers }) =>
+        {
+            this._applyingRemote = true
+
+            if(tornadoRunning)
+                this.game.tornado?.start()
+
+            const w = this.game.world?.whispers
+            if(w)
+                for(const data of whispers)
+                    w.data.insert(data)
+
+            this._applyingRemote = false
+        })
+
+        // Explosions
+        this.socket.on('remoteExplosion', ({ px, py, pz, radius, strength }) =>
+        {
+            this._applyingRemote = true
+            this.game.explosions.explode(new THREE.Vector3(px, py, pz), radius, strength, false)
+            this._applyingRemote = false
+        })
+
+        // Tornado
+        this.socket.on('remoteTornadoState', ({ running }) =>
+        {
+            this._applyingRemote = true
+            if(running) this.game.tornado?.start()
+            else        this.game.tornado?.stop()
+            this._applyingRemote = false
+        })
+
+        // Whispers
+        this.socket.on('remoteWhisperInsert', (data) =>
+        {
+            this.game.world?.whispers?.data.insert(data)
+        })
+
+        this.socket.on('remoteWhisperDelete', ({ id }) =>
+        {
+            this.game.world?.whispers?.data.delete({ id })
         })
 
         this.socket.on('connect', () =>
@@ -65,6 +106,124 @@ export class Multiplayer
             console.log('[Multiplayer] disconnected')
         })
     }
+
+    // ── System hooks ──────────────────────────────────────────────────────────
+
+    hookSystems()
+    {
+        this.hookExplosions()
+        this.hookTornado()
+        this.hookWhispers()
+    }
+
+    hookExplosions()
+    {
+        const explosions = this.game.explosions
+        if(!explosions) return
+
+        const original = explosions.explode.bind(explosions)
+        explosions.explode = (coordinates, radius = 7, strength = 4, vehicleOnly = false, bulletTimeStrengthThreshold = 3) =>
+        {
+            if(!this._applyingRemote && this.socket?.connected)
+            {
+                this.socket.emit('explosion', {
+                    px: coordinates.x,
+                    py: coordinates.y,
+                    pz: coordinates.z,
+                    radius,
+                    strength,
+                })
+            }
+            return original(coordinates, radius, strength, vehicleOnly, bulletTimeStrengthThreshold)
+        }
+    }
+
+    hookTornado()
+    {
+        const tornado = this.game.tornado
+        if(!tornado) return
+
+        const originalStart = tornado.start.bind(tornado)
+        const originalStop  = tornado.stop.bind(tornado)
+
+        tornado.start = () =>
+        {
+            if(!this._applyingRemote && this.socket?.connected)
+                this.socket.emit('tornadoState', { running: true })
+            return originalStart()
+        }
+
+        tornado.stop = () =>
+        {
+            if(!this._applyingRemote && this.socket?.connected)
+                this.socket.emit('tornadoState', { running: false })
+            return originalStop()
+        }
+    }
+
+    hookWhispers()
+    {
+        // Access the whispers system — it lives in World which is created before Multiplayer
+        const whispers = this.game.world?.whispers
+        if(!whispers?.menu?.inputGroup) return
+
+        // This handler runs when Bruno's server is NOT connected (our standalone Railway deploy).
+        // When the form is submitted and the original handler is gated out by !server.connected,
+        // we take over and send the whisper via Socket.io instead.
+        const submitViaSocket = (e) =>
+        {
+            if(e) e.preventDefault()
+            if(!this.socket?.connected || this.game.server.connected) return
+
+            // Message is already sanitised by Whispers.js input listener (emoji-stripped, length-limited)
+            const message = whispers.menu.input.value.trim()
+            if(!message.length) return
+
+            const pos = this.game.player?.position
+            const data = {
+                id:          crypto.randomUUID(),
+                message,
+                countrycode: whispers.menu.inputFlag?.country?.code || '',
+                x:           pos?.x || 0,
+                y:           pos?.y || 0,
+                z:           pos?.z || 0,
+            }
+
+            whispers.data.insert(data)
+            whispers.sounds?.ignite?.play()
+            this.socket.emit('whisperInsert', data)
+            this.game.menu.close()
+            this.game.achievements?.setProgress('whisper', 1)
+            whispers.menu.input.value = ''
+        }
+
+        // Both paths that can trigger a whisper submit
+        whispers.menu.inputGroup.addEventListener('submit', submitViaSocket)
+        whispers.menu.previewMessageText?.addEventListener('keydown', (e) =>
+        {
+            if(e.key === 'Enter') submitViaSocket()
+        })
+
+        // Relay whispers received from Bruno's server to Socket.io peers
+        // (active only when Bruno's server IS connected — avoids duplication otherwise)
+        this.game.server.events.on('message', (serverData) =>
+        {
+            if(!this.socket?.connected || !this.game.server.connected) return
+
+            if(serverData.type === 'whispersInsert')
+            {
+                for(const w of serverData.whispers)
+                    this.socket.emit('whisperInsert', w)
+            }
+            else if(serverData.type === 'whispersDelete')
+            {
+                for(const w of serverData.whispers)
+                    this.socket.emit('whisperDelete', { id: w.id })
+            }
+        })
+    }
+
+    // ── Remote player helpers ─────────────────────────────────────────────────
 
     addPlayer(uuid, data)
     {
@@ -80,6 +239,8 @@ export class Multiplayer
         remote.destroy()
         this.remotePlayers.delete(uuid)
     }
+
+    // ── Tick: send own position at 20 Hz ──────────────────────────────────────
 
     update()
     {
