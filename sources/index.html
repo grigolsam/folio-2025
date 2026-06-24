@@ -76,7 +76,32 @@
         <div class="js-navbar navbar">
             <div class="navbar-brand">Haven World</div>
             <div class="navbar-right">
-                <button class="js-guest-badge guest-badge" style="display:none" onclick="document.querySelector('.js-guest-overlay').classList.add('is-open')">👤 Guest</button>
+
+                <!-- Wallet connect button (guests) -->
+                <button class="js-wallet-connect-btn wallet-connect-btn" style="display:none">◈ Connect Wallet</button>
+
+                <!-- Wallet connected: address + dropdown -->
+                <div class="js-wallet-addr-group wallet-addr-group" style="display:none">
+                    <button class="js-wallet-addr-btn wallet-addr-btn">
+                        <span class="wallet-addr-dot"></span>
+                        <span class="js-wallet-addr-text wallet-addr-text">—</span>
+                        <span class="wallet-addr-caret">▾</span>
+                    </button>
+                    <div class="js-wallet-addr-dropdown wallet-addr-dropdown">
+                        <div class="js-wallet-dropdown-name wallet-dropdown-name">—</div>
+                        <div class="wallet-dropdown-stats">
+                            <div class="wallet-dropdown-stat">
+                                <span class="wallet-dropdown-stat-label">HAV Points</span>
+                                <span class="js-wallet-dropdown-pts wallet-dropdown-stat-val">0</span>
+                            </div>
+                            <div class="wallet-dropdown-stat">
+                                <span class="wallet-dropdown-stat-label">HAV Tokens</span>
+                                <span class="js-wallet-dropdown-tok wallet-dropdown-stat-val">0</span>
+                            </div>
+                        </div>
+                        <button class="js-wallet-disconnect wallet-disconnect-btn">Disconnect</button>
+                    </div>
+                </div>
 
                 <!-- HAV Points -->
                 <div class="hav-nav-group">
@@ -104,6 +129,20 @@
             </div>
         </div>
 
+        <!-- Inline init: show correct wallet button before JS loads -->
+        <script>
+        (function(){
+            var mode = localStorage.getItem('playerMode')
+            var addr = localStorage.getItem('walletAddress')
+            if(mode === 'wallet' && addr) {
+                document.querySelector('.js-wallet-addr-group').style.display = 'inline-flex'
+                document.querySelector('.js-wallet-addr-text').textContent = addr.slice(0,4)+'…'+addr.slice(-4)
+            } else {
+                document.querySelector('.js-wallet-connect-btn').style.display = 'inline-flex'
+            }
+        })()
+        </script>
+
         <!-- Name modal -->
         <div class="js-name-modal name-modal-overlay">
             <div class="name-modal">
@@ -125,15 +164,28 @@
             </div>
         </div>
 
-        <!-- Guest mode overlay (shown when playerMode=guest tries to access wallet/achievements) -->
+        <!-- Guest mode overlay -->
         <div class="js-guest-overlay guest-overlay">
             <div class="guest-modal">
                 <div class="guest-modal-icon">🔒</div>
                 <h2 class="guest-modal-title">Connect Wallet to Unlock</h2>
-                <p class="guest-modal-desc">You're playing as a guest. Connect your Phantom wallet to earn BMZ tokens, track achievements, and unlock your full profile.</p>
+                <p class="guest-modal-desc">You're playing as a guest. Connect your Solana wallet to earn HAV tokens, track achievements, and unlock your full profile.</p>
                 <div class="guest-modal-acts">
                     <button class="guest-btn-secondary" onclick="document.querySelector('.js-guest-overlay').classList.remove('is-open')">Continue as Guest</button>
-                    <button class="guest-btn-primary" onclick="window.location.href='/'">Connect Wallet →</button>
+                    <button class="guest-btn-primary js-guest-connect-wallet">Connect Wallet →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phantom not installed modal -->
+        <div class="js-phantom-modal phantom-modal-overlay">
+            <div class="phantom-modal">
+                <div class="phantom-modal-icon">👻</div>
+                <h2 class="phantom-modal-title">Phantom Not Found</h2>
+                <p class="phantom-modal-desc">Install the Phantom wallet extension to connect your Solana account and earn HAV rewards.</p>
+                <div class="phantom-modal-acts">
+                    <a href="https://phantom.app" target="_blank" rel="noreferrer" class="phantom-install-btn">Install Phantom →</a>
+                    <button class="js-phantom-cancel phantom-cancel-btn">Cancel</button>
                 </div>
             </div>
         </div>
@@ -299,13 +351,24 @@
                     </div>
 
                     <div class="contents js-contents">
-                        <!-- Intro -->
+                        <!-- Home -->
                         <div class="js-content content home-content">
                             <div class="content-inner">
                                 <div class="title">Haven World</div>
-                                <p class="text">Welcome to Haven World!</p>
-                                <p class="text">An open-world multiplayer driving game. Drive around, complete <strong>achievements</strong>, discover <strong>hidden secrets</strong>, and earn <strong>BMZ token rewards</strong>.</p>
-                                <p class="text">Connect your Phantom wallet to unlock the full experience.</p>
+
+                                <div class="home-player-card">
+                                    <div class="home-player-row">
+                                        <span class="home-player-label">Player</span>
+                                        <span class="js-home-player-id home-player-val">Guest</span>
+                                    </div>
+                                    <div class="home-player-row">
+                                        <span class="home-player-label">HAV Points</span>
+                                        <span class="js-home-hav-pts home-player-val">0</span>
+                                    </div>
+                                </div>
+
+                                <p class="text">An open-world multiplayer driving game. Drive, explore, complete <strong>achievements</strong>, discover <strong>secrets</strong>, and earn <strong>HAV token rewards</strong>.</p>
+                                <p class="text">Connect your Solana wallet to earn $HAV, track achievements, and unlock your full profile.</p>
                                 <p class="text">And don't break anything!</p>
                             </div>
                         </div>
@@ -440,7 +503,11 @@
                                                         </tr>
                                                         <tr>
                                                             <td><span class="key">ENTER</span></td>
-                                                            <td>Interact</td>
+                                                            <td>Interact / Open chat</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><span class="key">N</span></td>
+                                                            <td>Edit display name</td>
                                                         </tr>
                                                         <tr>
                                                             <td><span class="key">M</span></td>
@@ -756,42 +823,34 @@
                             </div>
                         </div>
 
-                        <!-- Behind the scene -->
+                        <!-- About Haven -->
                         <div class="js-content content behindTheScene-content">
                             <div class="content-inner">
-                                <div class="title">Behind the scene</div>
+                                <div class="title">About Haven</div>
                                 <p class="text">
-                                    Thank you for exploring Haven World!
-                                    <br />Curious about the tech behind the world? Here’s everything powering Haven.
+                                    Haven World is an open-world multiplayer driving game built entirely in the browser using WebGPU.
+                                    <br />Explore 13 zones, complete achievements, chat with other drivers, and earn real $HAV rewards.
                                 </p>
 
-                                <h2 class="title">Three.js</h2>
+                                <h2 class="title">Roadmap</h2>
                                 <p class="text">
-                                    <a href="https://threejs.org" target="_blank" rel="noreferrer">Three.js</a> is the library used to render this 3D world.
-                                    <br />It was created by <strong>mr.doob</strong> (<a href="https://x.com/mrdoob" target="_blank" rel="noreferrer">X</a>, <a href="http://github.com/mrdoob" target="_blank" rel="noreferrer">GitHub</a>), followed by hundreds of awesome developers, one of which being Sunag (<a href="https://x.com/sea3dformat" target="_blank" rel="noreferrer">X</a>, <a href="https://github.com/sunag" target="_blank" rel="noreferrer">GitHub</a>) who added <a href="https://github.com/mrdoob/three.js/wiki/Three.js-Shading-Language" target="_blank" rel="noreferrer">TSL</a>, enabling the use of both WebGL and WebGPU.
+                                    Multiplayer circuit races, $HAV token rewards, land ownership, player-versus-player events, and seasonal zones are coming soon.
+                                </p>
+
+                                <h2 class="title">Engine &amp; Credits</h2>
+                                <p class="text">
+                                    Built on the original open-world engine by <strong>Bruno Simon</strong> (<a href="https://x.com/bruno_simon" target="_blank" rel="noreferrer">X</a>), used under <a href="https://choosealicense.com/licenses/mit/" target="_blank" rel="noreferrer">MIT license</a>.
+                                    <br />3D rendering by <a href="https://threejs.org" target="_blank" rel="noreferrer">Three.js</a> (WebGPU / TSL), physics by <a href="https://rapier.rs" target="_blank" rel="noreferrer">Rapier</a>, audio by <a href="https://howlerjs.com" target="_blank" rel="noreferrer">Howler.js</a>.
+                                    <br />Music by Kounine (<a href="https://linktr.ee/Kounine" target="_blank" rel="noreferrer">Linktree</a>) — CC0 license, <a href="https://github.com/BrimoZ/folio-2025/tree/main/static/sounds/musics" target="_blank" rel="noreferrer">download here</a>.
                                 </p>
 
                                 <h2 class="title">Source code</h2>
                                 <p class="text">
-                                    The code is available on <a href="https://github.com/BrimoZ/folio-2025" target="_blank" rel="noreferrer">GitHub</a> under <a href="https://choosealicense.com/licenses/mit/" target="_blank" rel="noreferrer">MIT license</a>. Even the Blender files are there, so have fun!
+                                    Available on <a href="https://github.com/BrimoZ/folio-2025" target="_blank" rel="noreferrer">GitHub</a> under <a href="https://choosealicense.com/licenses/mit/" target="_blank" rel="noreferrer">MIT license</a>. Blender files included.
                                 </p>
-
-                                <h2 class="title">Musics</h2>
-                                <p class="text">
-                                    The music in Haven World was crafted by the awesome Kounine (<a href="https://linktr.ee/Kounine" target="_blank" rel="noreferrer">Linktree</a>).
-                                    <br />They are under <a href="https://choosealicense.com/licenses/cc0-1.0/" target="_blank" rel="noreferrer">CC0 license</a>, meaning you can do whatever you want with them!
-                                    <br />Download them <a href="https://github.com/BrimoZ/folio-2025/tree/main/static/sounds/musics" target="_blank" rel="noreferrer">here</a>.
-                                </p>
-
-                                <h2 class="title">Some more links</h2>
-                                <ul class="text">
-                                    <li>Physics library ⇒ <a href="https://rapier.rs" target="_blank" rel="noreferrer">Rapier</a></li>
-                                    <li>Audio library ⇒ <a href="https://howlerjs.com" target="_blank" rel="noreferrer">Howler.js</a></li>
-                                    <li>Fonts ⇒ <a href="https://fonts.google.com/specimen/Amatic+SC" target="_blank" rel="noreferrer">Amatic SC</a> & <a href="https://fonts.google.com/specimen/Nunito?query=Nunito" target="_blank" rel="noreferrer">Nunito</a></li>
-                                </ul>
 
                                 <p class="text text-faded text-align-right">
-                                    — Haven World
+                                    — Haven World v1.0
                                 </p>
                             </div>
                         </div>

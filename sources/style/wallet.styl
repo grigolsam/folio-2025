@@ -242,3 +242,278 @@
 
         &.is-error
             color #ff87a2
+
+// ─── Wallet connect button ────────────────────────────────────────────────────
+
+.wallet-connect-btn
+    display inline-flex
+    align-items center
+    gap 6px
+    padding 6px 14px
+    border-radius 8px
+    border 1px solid rgba(79,195,247,0.5)
+    background rgba(79,195,247,0.08)
+    color #4fc3f7
+    font-family 'Nunito', sans-serif
+    font-size 0.72rem
+    font-weight 800
+    letter-spacing 0.05em
+    cursor pointer
+    pointer-events all
+    animation walletGlow 2.8s ease-in-out infinite
+    transition background 0.2s, border-color 0.2s
+
+    html.input-filter-modal &,
+    html.input-filter-cinematic &,
+    html.input-filter-intro &
+        pointer-events none
+        opacity 0.4
+
+    &:hover
+        background rgba(79,195,247,0.18)
+        border-color rgba(79,195,247,0.85)
+
+@keyframes walletGlow
+    0%, 100%
+        box-shadow 0 0 7px rgba(79,195,247,0.15)
+    50%
+        box-shadow 0 0 20px rgba(79,195,247,0.45)
+
+// ─── Wallet address dropdown ──────────────────────────────────────────────────
+
+.wallet-addr-group
+    position relative
+    display inline-flex
+    align-items center
+    pointer-events all
+
+    html.input-filter-modal &,
+    html.input-filter-cinematic &,
+    html.input-filter-intro &
+        pointer-events none
+        opacity 0.4
+
+.wallet-addr-btn
+    display inline-flex
+    align-items center
+    gap 6px
+    padding 5px 10px
+    border-radius 8px
+    border 1px solid rgba(255,255,255,0.1)
+    background rgba(255,255,255,0.05)
+    color rgba(255,255,255,0.85)
+    font-family 'Nunito', sans-serif
+    font-size 0.72rem
+    font-weight 700
+    cursor pointer
+    transition background 0.2s
+
+    &:hover
+        background rgba(255,255,255,0.1)
+
+.wallet-addr-dot
+    width 7px
+    height 7px
+    border-radius 50%
+    background #19fb9b
+    box-shadow 0 0 6px rgba(25,251,155,0.7)
+    flex-shrink 0
+
+.wallet-addr-text
+    font-family 'Nunito', sans-serif
+    font-weight 800
+    letter-spacing 0.02em
+
+.wallet-addr-caret
+    font-size 0.6rem
+    opacity 0.5
+
+.wallet-addr-dropdown
+    position absolute
+    top calc(100% + 8px)
+    right 0
+    width 220px
+    background rgba(10,8,20,0.98)
+    border 1px solid rgba(255,255,255,0.1)
+    border-radius 12px
+    padding 16px
+    z-index 300
+    opacity 0
+    transform translateY(6px)
+    pointer-events none
+    transition opacity 0.18s, transform 0.18s
+    box-shadow 0 12px 40px rgba(0,0,0,0.6)
+    backdrop-filter blur(16px)
+
+    &.is-open
+        opacity 1
+        transform translateY(0)
+        pointer-events all
+
+.wallet-dropdown-name
+    font-family 'Nunito', sans-serif
+    font-size 0.85rem
+    font-weight 800
+    color #fff
+    margin-bottom 12px
+    text-align center
+    word-break break-all
+    padding-bottom 10px
+    border-bottom 1px solid rgba(255,255,255,0.07)
+
+.wallet-dropdown-stats
+    display flex
+    flex-direction column
+    gap 6px
+    margin-bottom 14px
+
+.wallet-dropdown-stat
+    display flex
+    justify-content space-between
+    align-items center
+
+.wallet-dropdown-stat-label
+    font-family 'Nunito', sans-serif
+    font-size 0.65rem
+    color rgba(255,255,255,0.4)
+    text-transform uppercase
+    letter-spacing 0.08em
+
+.wallet-dropdown-stat-val
+    font-family 'Nunito', sans-serif
+    font-size 0.8rem
+    font-weight 800
+    color #fff
+
+.wallet-disconnect-btn
+    width 100%
+    padding 8px
+    border-radius 7px
+    border 1px solid rgba(255,80,80,0.3)
+    background rgba(255,80,80,0.07)
+    color rgba(255,110,110,0.9)
+    font-family 'Nunito', sans-serif
+    font-size 0.75rem
+    font-weight 700
+    cursor pointer
+    transition background 0.2s, border-color 0.2s
+
+    &:hover
+        background rgba(255,80,80,0.18)
+        border-color rgba(255,80,80,0.5)
+
+// ─── Phantom install modal ────────────────────────────────────────────────────
+
+.phantom-modal-overlay
+    position fixed
+    inset 0
+    z-index 10001
+    background rgba(0,0,0,0.82)
+    backdrop-filter blur(8px)
+    display flex
+    align-items center
+    justify-content center
+    padding 20px
+    opacity 0
+    pointer-events none
+    transition opacity 0.25s
+
+    &.is-open
+        opacity 1
+        pointer-events all
+
+.phantom-modal
+    background #0e0b1a
+    border 1px solid rgba(255,255,255,0.09)
+    border-radius 18px
+    padding 44px 32px
+    max-width 380px
+    width 100%
+    text-align center
+    font-family 'Nunito', sans-serif
+
+.phantom-modal-icon
+    font-size 2.8rem
+    margin-bottom 14px
+
+.phantom-modal-title
+    font-size 1.3rem
+    font-weight 900
+    color #fff
+    margin-bottom 8px
+
+.phantom-modal-desc
+    font-size 0.85rem
+    color rgba(255,255,255,0.5)
+    line-height 1.7
+    margin-bottom 24px
+
+.phantom-modal-acts
+    display flex
+    flex-direction column
+    gap 10px
+
+.phantom-install-btn
+    display block
+    padding 12px 24px
+    border-radius 10px
+    background linear-gradient(135deg, #9945ff, #19fb9b)
+    color #000
+    font-family 'Nunito', sans-serif
+    font-size 0.9rem
+    font-weight 900
+    text-decoration none
+    transition transform 0.2s, box-shadow 0.2s
+
+    &:hover
+        transform translateY(-2px)
+        box-shadow 0 8px 28px rgba(153,69,255,0.45)
+
+.phantom-cancel-btn
+    display block
+    width 100%
+    padding 10px
+    border-radius 9px
+    border 1px solid rgba(255,255,255,0.1)
+    background rgba(255,255,255,0.04)
+    color rgba(255,255,255,0.6)
+    font-family 'Nunito', sans-serif
+    font-size 0.85rem
+    font-weight 700
+    cursor pointer
+    transition background 0.2s
+
+    &:hover
+        background rgba(255,255,255,0.09)
+
+// ─── Home tab player card ─────────────────────────────────────────────────────
+
+.home-player-card
+    background rgba(255,255,255,0.04)
+    border 1px solid rgba(255,255,255,0.08)
+    border-radius 10px
+    padding 14px 16px
+    margin-bottom 16px
+    font-family 'Nunito', sans-serif
+
+.home-player-row
+    display flex
+    justify-content space-between
+    align-items center
+    padding 4px 0
+
+    & + &
+        border-top 1px solid rgba(255,255,255,0.06)
+        margin-top 6px
+        padding-top 10px
+
+.home-player-label
+    font-size 0.68rem
+    color rgba(255,255,255,0.35)
+    text-transform uppercase
+    letter-spacing 0.1em
+
+.home-player-val
+    font-size 0.82rem
+    font-weight 800
+    color rgba(255,255,255,0.85)
